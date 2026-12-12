@@ -376,6 +376,50 @@
       "source": "https://meowdb.com/msclassic/monsters"
     },
     {
+      "name": "Mano",
+      "level": 20,
+      "hp": 7420,
+      "pdef": 20,
+      "mdef": 10,
+      "eva": 13,
+      "exp": 148,
+      "tags": [
+        "boss"
+      ],
+      "undead": false,
+      "relations": {
+        "ice": 1,
+        "fire": 1,
+        "lightning": 1,
+        "holy": 1,
+        "poison": 1
+      },
+      "source": "https://meowdb.com/msclassic/monsters"
+    },
+    {
+      "name": "Mano (Black Sack variant)",
+      "level": 20,
+      "hp": 27420,
+      "pdef": 20,
+      "mdef": 10,
+      "eva": 13,
+      "exp": 148,
+      "tags": [
+        "boss",
+        "special"
+      ],
+      "undead": false,
+      "relations": {
+        "ice": 1,
+        "fire": 1,
+        "lightning": 1,
+        "holy": 1,
+        "poison": 1
+      },
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "note": "Client variant HP from patch; non-HP fields carried over from normal boss unless confirmed; live availability not confirmed."
+    },
+    {
       "name": "Stirge",
       "level": 20,
       "hp": 296,
@@ -412,6 +456,29 @@
         "poison": 1
       },
       "source": "https://www.hidden-street.net/classic/"
+    },
+    {
+      "name": "Ligator (KPQ variant)",
+      "level": 21,
+      "hp": 778,
+      "pdef": 10,
+      "mdef": 0,
+      "eva": 9,
+      "exp": 68,
+      "tags": [
+        "special",
+        "fire:weak",
+        "ice:strong"
+      ],
+      "undead": false,
+      "relations": {
+        "ice": 0.75,
+        "fire": 1.25,
+        "lightning": 1,
+        "holy": 1,
+        "poison": 1
+      },
+      "source": "https://meowdb.com/msclassic/monsters"
     },
     {
       "name": "Horny Mushroom",
@@ -511,6 +578,27 @@
       "source": "https://www.hidden-street.net/classic/"
     },
     {
+      "name": "Jr. Necki (KPQ variant)",
+      "level": 25,
+      "hp": 765,
+      "pdef": 0,
+      "mdef": 30,
+      "eva": 12,
+      "exp": 80,
+      "tags": [
+        "special"
+      ],
+      "undead": false,
+      "relations": {
+        "ice": 1,
+        "fire": 1,
+        "lightning": 1,
+        "holy": 1,
+        "poison": 1
+      },
+      "source": "https://meowdb.com/msclassic/monsters"
+    },
+    {
       "name": "Wild Boar",
       "level": 25,
       "hp": 510,
@@ -564,6 +652,28 @@
         "lightning": 1.25,
         "holy": 1,
         "poison": 1
+      },
+      "source": "https://meowdb.com/msclassic/monsters"
+    },
+    {
+      "name": "Curse Eye (KPQ variant)",
+      "level": 29,
+      "hp": 1186,
+      "pdef": 10,
+      "mdef": 20,
+      "eva": 13,
+      "exp": 94,
+      "tags": [
+        "special",
+        "poison:strong"
+      ],
+      "undead": false,
+      "relations": {
+        "ice": 1,
+        "fire": 1,
+        "lightning": 1,
+        "holy": 1,
+        "poison": 0.75
       },
       "source": "https://meowdb.com/msclassic/monsters"
     },
@@ -878,6 +988,33 @@
       "source": "https://meowdb.com/msclassic/monsters"
     },
     {
+      "name": "King Slime (Black Sack variant)",
+      "level": 32,
+      "hp": 36820,
+      "mdef": 15,
+      "pdef": 15,
+      "eva": 11,
+      "exp": 240,
+      "undead": false,
+      "tags": [
+        "boss",
+        "holy:strong",
+        "fire:strong",
+        "ice:strong",
+        "lightning:strong",
+        "special"
+      ],
+      "relations": {
+        "ice": 0.75,
+        "lightning": 0.75,
+        "fire": 0.75,
+        "holy": 0.75,
+        "poison": 1
+      },
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "note": "Client variant HP from patch; non-HP fields carried over from normal boss unless confirmed; live availability not confirmed."
+    },
+    {
       "name": "Curse Eye",
       "level": 33,
       "hp": 1001,
@@ -1088,6 +1225,30 @@
         "poison": 1
       },
       "source": "https://meowdb.com/msclassic/monsters"
+    },
+    {
+      "name": "Mushmom (Black Sack variant)",
+      "level": 40,
+      "hp": 54440,
+      "mdef": 15,
+      "pdef": 15,
+      "eva": 29,
+      "exp": 340,
+      "undead": false,
+      "tags": [
+        "boss",
+        "fire:weak",
+        "special"
+      ],
+      "relations": {
+        "ice": 1,
+        "lightning": 1,
+        "fire": 1.25,
+        "holy": 1,
+        "poison": 1
+      },
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "note": "Client variant HP from patch; non-HP fields carried over from normal boss unless confirmed; live availability not confirmed."
     },
     {
       "name": "Raffle",
@@ -1820,6 +1981,31 @@
       "source": "https://meowdb.com/msclassic/monsters"
     },
     {
+      "name": "Zombie Mushmom (Black Sack variant)",
+      "level": 55,
+      "hp": 86640,
+      "mdef": 20,
+      "pdef": 10,
+      "eva": 37,
+      "exp": 668,
+      "undead": true,
+      "tags": [
+        "boss",
+        "holy:weak",
+        "undead",
+        "special"
+      ],
+      "relations": {
+        "ice": 1,
+        "lightning": 1,
+        "fire": 1,
+        "holy": 1.25,
+        "poison": 1
+      },
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "note": "Client variant HP from patch; non-HP fields carried over from normal boss unless confirmed; live availability not confirmed."
+    },
+    {
       "name": "Rotten Mushroom",
       "level": 56,
       "hp": 3520,
@@ -1980,6 +2166,33 @@
       "source": "https://meowdb.com/msclassic/monsters"
     },
     {
+      "name": "Rotten Mushmom (Black Sack variant)",
+      "level": 60,
+      "hp": 106400,
+      "mdef": 10,
+      "pdef": 20,
+      "eva": 39,
+      "exp": 844,
+      "undead": true,
+      "tags": [
+        "boss",
+        "holy:weak",
+        "fire:weak",
+        "poison:strong",
+        "undead",
+        "special"
+      ],
+      "relations": {
+        "ice": 1,
+        "lightning": 1,
+        "fire": 1.25,
+        "holy": 1.25,
+        "poison": 0.75
+      },
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "note": "Client variant HP from patch; non-HP fields carried over from normal boss unless confirmed; live availability not confirmed."
+    },
+    {
       "name": "Wild Kargo",
       "level": 62,
       "hp": 5057,
@@ -2015,6 +2228,29 @@
         "ice": 1,
         "lightning": 1,
         "fire": 1,
+        "holy": 1.25,
+        "poison": 1
+      },
+      "source": "https://meowdb.com/msclassic/monsters"
+    },
+    {
+      "name": "Faust (client record)",
+      "level": 65,
+      "hp": 116580,
+      "pdef": 10,
+      "mdef": 20,
+      "eva": 45,
+      "exp": 1064,
+      "tags": [
+        "boss",
+        "special",
+        "holy:weak"
+      ],
+      "undead": false,
+      "relations": {
+        "ice": 1,
+        "fire": 1,
+        "lightning": 1,
         "holy": 1.25,
         "poison": 1
       },
@@ -2110,6 +2346,31 @@
         "poison": 0
       },
       "source": "https://meowdb.com/msclassic/monsters"
+    },
+    {
+      "name": "Jr. Balrog (Black Sack variant)",
+      "level": 80,
+      "hp": 345400,
+      "mdef": 15,
+      "pdef": 15,
+      "eva": 49,
+      "exp": 2188,
+      "undead": false,
+      "tags": [
+        "boss",
+        "holy:weak",
+        "poison:immune",
+        "special"
+      ],
+      "relations": {
+        "ice": 1,
+        "lightning": 1,
+        "fire": 1,
+        "holy": 1.25,
+        "poison": 0
+      },
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "note": "Client variant HP from patch; non-HP fields carried over from normal boss unless confirmed; live availability not confirmed."
     },
     {
       "name": "Super Jr. Necki",
@@ -2772,7 +3033,13 @@
       "type": "Earrings",
       "change": "PQ reward",
       "source": "https://metacw.com/db/item/1032024",
-      "note": "Stats pending verification."
+      "note": "MP +5; M.DEF +35; avoidability +1; critical damage +2; 5 slots. Reference only.",
+      "level": 45,
+      "mp": 5,
+      "mdef": 35,
+      "eva": 1,
+      "criticalDamage": 2,
+      "slots": 5
     }
   ],
   "conflicts": [
@@ -2781,47 +3048,59 @@
       "listedHP": 7420,
       "alternativeHP": 27420,
       "sourceA": "https://metacw.com/db/mobs",
-      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8"
+      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "client variant",
+      "note": "Normal and Black Sack/client HP are separate records; other variant stats are provisional."
     },
     {
       "name": "Mushmom",
       "listedHP": 34440,
       "alternativeHP": 54440,
       "sourceA": "https://metacw.com/db/mobs",
-      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8"
+      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "client variant",
+      "note": "Normal and Black Sack/client HP are separate records; other variant stats are provisional."
     },
     {
       "name": "Zombie Mushmom",
       "listedHP": 66640,
       "alternativeHP": 86640,
       "sourceA": "https://metacw.com/db/mobs",
-      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8"
+      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "client variant",
+      "note": "Normal and Black Sack/client HP are separate records; other variant stats are provisional."
     },
     {
       "name": "Rotten Mushmom",
       "listedHP": 86400,
       "alternativeHP": 106400,
       "sourceA": "https://metacw.com/db/mobs",
-      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8"
+      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "client variant",
+      "note": "Normal and Black Sack/client HP are separate records; other variant stats are provisional."
     },
     {
       "name": "Jr. Balrog",
       "listedHP": 325400,
       "alternativeHP": 345400,
       "sourceA": "https://metacw.com/db/mobs",
-      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8"
+      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "client variant",
+      "note": "Normal and Black Sack/client HP are separate records; other variant stats are provisional."
     },
     {
       "name": "King Slime",
       "listedHP": 16820,
       "alternativeHP": 36820,
       "sourceA": "https://metacw.com/db/mobs",
-      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8"
+      "sourceB": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "client variant",
+      "note": "Normal and Black Sack/client HP are separate records; other variant stats are provisional."
     }
   ],
   "limitations": [
     "Six supported simulator jobs; other job changes are reference-only.",
-    "Boss HP conflicts require in-game validation.",
+    "Black Sack/client variant HP is separated; non-HP stats and availability remain provisional.",
     "Equipment patch catalog only; not a full item database.",
     "No server-side validation."
   ]
