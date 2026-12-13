@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {ed52Rows,ed52Eligibility,ed52Panel,ed52State,baseProfile,PATCH_DATA,diValidate,diPublished,ciSearch,state,render};')();
+const items=a.PATCH_DATA.equipment,p=a.baseProfile('il'),fairy=items.find(x=>x.name==='Fairy Wand'),steel=items.find(x=>x.name==='Steel Avarice');
+assert.equal(items.length,33);
+assert.equal(new Set(items.map(x=>x.name.toLowerCase())).size,33);
+assert.equal(fairy.matk,69);
+assert.equal(fairy.slots,7);
+assert.equal(a.ed52Eligibility(fairy,p),'known');
+assert.equal(a.ed52Eligibility(fairy,{...p,luk:29}),'blocked');
+assert.equal(a.ed52Eligibility(fairy,{...p,level:39}),'blocked');
+assert.equal(a.ed52Eligibility(steel,p),'blocked');
+assert.equal(a.ed52Eligibility(items.find(x=>x.name==='Wooden Wand'),p),'unknown');
+assert.equal(a.ed52Eligibility(items.find(x=>x.name==='Sky Snowboard'),p),'unknown');
+assert.equal(a.ed52Rows(items,p,{type:'Wand'}).length,8);
+assert.equal(a.ed52Rows(items,p,{query:'fairy'}).length,1);
+assert.ok(a.ed52Rows(items,p,{filter:'known'}).every(x=>x.eligibility==='known'));
+assert.equal(a.diValidate(a.diPublished()).errors.length,0);
+assert.ok(a.ciSearch('Fairy Wand').some(x=>x.kind==='item'));
+for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='inventory';a.render();assert.ok(a.ed52Panel(p).includes(lang==='en'?'Equipment database':'Base de equipamiento'));}
+console.log('Equipment database regression checks passed');
