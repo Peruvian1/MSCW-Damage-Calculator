@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const api=new Function(setup+js+'\nreturn {bi44Rank,bi44Panel,baseProfile,findMob,state,render,wState,prof};')();
+const p=api.baseProfile('il'),m=api.findMob('Red Drake'),before=JSON.stringify(p);
+const items=[{slot:'Weapon',name:'Wand',stat:'otherM',delta:10,cost:1000000},{slot:'Gloves',name:'Gloves',stat:'otherM',delta:5,cost:100000},{slot:'Cape',name:'Cape',stat:'int',delta:5,cost:0},{slot:'Hat',name:'Hat',stat:'int',delta:-5,cost:1000}];
+let a=api.bi44Rank(p,m,items,200000);
+assert.equal(a.best.slot,'Cape');
+assert.equal(a.rows[1].slot,'Gloves');
+assert.equal(a.rows[2].affordable,false);
+assert.ok(a.rows[3].gain<0);
+assert.equal(a.best.eff,null);
+assert.equal(JSON.stringify(p),before);
+a=api.bi44Rank(p,m,items.filter(x=>x.cost>0),2000000);
+assert.equal(a.best.slot,'Gloves');
+assert.equal(api.bi44Rank(p,m,items.filter(x=>x.cost>0),0).best,null);
+assert.equal(api.bi44Rank(p,m,[],0).best,null);
+assert.equal(api.bi44Rank(p,m,[{...items[0],stat:'unknown'}],1e9).rows.length,0);
+const grouped=api.bi44Rank(p,m,[items[0],{...items[0],stat:'int',delta:5,cost:0}],1e9);
+assert.equal(grouped.rows.length,1);
+assert.equal(grouped.best.cost,1000000);
+assert.equal(grouped.best.changes.length,2);
+for(const lang of ['en','es']){
+ api.state.lang=lang;api.state.tab='inventory';api.render();
+ const view=api.bi44Panel(p,m,[{...items[0],name:'<img onerror=1>'}],1e9);
+ assert.ok(view.includes('&lt;img'));
+ assert.ok(!view.includes('<img'));
+ assert.ok(view.includes(lang==='en'?'Within budget':'Dentro del presupuesto'));
+}
+console.log('4.4 Build Intelligence tests passed');
