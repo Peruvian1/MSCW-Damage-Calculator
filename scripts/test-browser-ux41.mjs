@@ -64,6 +64,15 @@ try{
  await page.locator('.ux-live-value strong').waitFor();
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile simulator no overflow');
  await page.screenshot({path:'artifacts/ux41/mobile-simulator.png',fullPage:true});
+ await page.locator('#ux-menu-toggle').click();
+ await page.locator('#nav details[data-ux-group="farm"] summary').click();
+ await page.locator('#nav [data-tab="progression"]').click();
+ await page.locator('#pp46-milestones').waitFor();
+ const level=await page.evaluate(()=>Number(document.querySelector('#pp46-milestones').placeholder.split(',')[0]));
+ await page.locator('#pp46-milestones').fill(level+', 1000000');
+ await page.locator('[data-pp46="calc"]').click();
+ check(await page.getByText('Estimated hours',{exact:true}).count()===1,'progression calculates milestone');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile progression no overflow');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
