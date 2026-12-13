@@ -25,6 +25,7 @@ jobs:
           node scripts/test-world.mjs
           node scripts/test-world-tools.mjs
           node scripts/test-combat.mjs
+          node scripts/test-character.mjs
           node scripts/check-patch-source.mjs --test
   source-watch:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
