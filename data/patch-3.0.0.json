@@ -1,7 +1,7 @@
 {
   "version": "3.0.0",
   "released": "2026-12-09",
-  "appVersion": "3.6.0",
+  "appVersion": "3.7.0",
   "coverage": "partial",
   "sources": [
     "https://meowdb.com/msclassic/monsters",
@@ -12,7 +12,14 @@
     "https://meowdb.com/msclassic/skills/warrior/power-strike",
     "https://meowdb.com/msclassic/skills/warrior/slash-blast",
     "https://meowdb.com/msclassic/skills/bowman/arrow-blow",
-    "https://meowdb.com/msclassic/skills/bowman/double-shot"
+    "https://meowdb.com/msclassic/skills/bowman/double-shot",
+    "https://metacw.com/db/item/1032024",
+    "https://meowdb.com/msclassic/item-db/695",
+    "https://meowdb.com/msclassic/item-db/662",
+    "https://meowdb.com/msclassic/item-db/656",
+    "https://meowdb.com/msclassic/item-db/699",
+    "https://meowdb.com/msclassic/item-db/647",
+    "https://meowdb.com/msclassic/item-db/2527"
   ],
   "monsters": [
     {
@@ -3229,6 +3236,84 @@
       "eva": 1,
       "criticalDamage": 2,
       "slots": 5
+    },
+    {
+      "name": "Steel Avarice",
+      "type": "Claw",
+      "level": 40,
+      "watk": 28,
+      "matk": null,
+      "slots": 7,
+      "speed": 4,
+      "change": "catalog reference",
+      "source": "https://meowdb.com/msclassic/item-db/695",
+      "observedAt": "2026-12-12",
+      "evidence": "database reference"
+    },
+    {
+      "name": "Arc Staff",
+      "type": "Staff",
+      "level": 45,
+      "watk": 55,
+      "matk": 73,
+      "slots": 7,
+      "speed": 7,
+      "change": "catalog reference",
+      "source": "https://meowdb.com/msclassic/item-db/662",
+      "observedAt": "2026-12-12",
+      "evidence": "database reference"
+    },
+    {
+      "name": "Cromi",
+      "type": "Wand",
+      "level": 50,
+      "watk": 58,
+      "matk": 83,
+      "slots": 7,
+      "speed": 6,
+      "change": "catalog reference",
+      "source": "https://meowdb.com/msclassic/item-db/656",
+      "observedAt": "2026-12-12",
+      "evidence": "database reference"
+    },
+    {
+      "name": "Steel Slain",
+      "type": "Claw",
+      "level": 50,
+      "watk": 34,
+      "matk": null,
+      "slots": null,
+      "speed": 4,
+      "change": "catalog reference",
+      "source": "https://meowdb.com/msclassic/item-db/699",
+      "observedAt": "2026-12-12",
+      "evidence": "database reference"
+    },
+    {
+      "name": "The Nine Dragons",
+      "type": "Polearm",
+      "level": 50,
+      "watk": 75,
+      "matk": null,
+      "slots": 7,
+      "speed": 8,
+      "change": "catalog reference",
+      "source": "https://meowdb.com/msclassic/item-db/647",
+      "observedAt": "2026-12-12",
+      "evidence": "database reference"
+    },
+    {
+      "name": "Evil Wings",
+      "type": "Staff",
+      "level": 65,
+      "watk": null,
+      "matk": 101,
+      "slots": null,
+      "speed": null,
+      "change": "catalog reference",
+      "source": "https://meowdb.com/msclassic/item-db/2527",
+      "observedAt": "2026-12-12",
+      "evidence": "database reference"
     }
   ],
   "conflicts": [
@@ -3290,7 +3375,7 @@
   "limitations": [
     "Ten second-job branches modeled with 18 direct-damage skill entries; full skill trees, passive procs, Arrow Bomb and other special mechanics not implemented.",
     "Black Sack/client variant HP is separated; non-HP stats and availability remain provisional.",
-    "Equipment patch catalog only; not a full item database.",
+    "Partial equipment catalog; reference stats are not market prices or verified in-game measurements.",
     "No server-side validation."
   ]
 }

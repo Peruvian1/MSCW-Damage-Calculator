@@ -1,5 +1,5 @@
-const CACHE='arcane-lab-3.6.0-beta';
-const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/arcane.svg','./data/patch-3.0.0.json','./data/world-3.0.0.json'];
+const CACHE='arcane-lab-3.7.0-beta';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/arcane.svg','./data/patch-3.0.0.json','./data/world-3.0.0.json','./data/history.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('arcane-lab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;e.respondWith(fetch(e.request).then(async r=>{if(r.ok&&(e.request.mode==='navigate'||ASSETS.some(p=>new URL(p,self.registration.scope).pathname===u.pathname))){const copy=r.clone();try{await caches.open(CACHE).then(c=>c.put(e.request,copy));}catch{}}return r;}).catch(async()=>{const cached=await caches.match(e.request);if(cached)return cached;if(e.request.mode==='navigate'){const fallback=await caches.match(new URL('./index.html',self.registration.scope));if(fallback)return fallback;}return new Response('Offline',{status:503});}));});
