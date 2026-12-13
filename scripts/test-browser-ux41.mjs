@@ -19,6 +19,8 @@ try{
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.ux-home-hero').waitFor();
  check(await page.locator('.ux-task-grid .ux-task').count()===4,'four primary tasks');
+ check(await page.locator('.ux-character-mark .vi-icon svg').count()===1,'local class artwork');
+ check(await page.locator('img.vi-reference').count()===0,'external sprites off by default');
  check(await page.locator('.ux-nav-group').count()===8,'eight navigation groups');
  check(await page.locator('#nav details[open]').count()<=1,'collapsed initial navigation');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desktop home no overflow');
@@ -29,6 +31,7 @@ try{
  check(original.length>0,'initial real result');
  check(await page.locator('#profileSelect').count()===1,'unique profile control');
  check(await page.locator('#monsterSearch').count()===1,'unique target control');
+ check(await page.locator('.vi-match .vi-icon svg').count()===2,'matchup artwork');
  check(await page.locator('details[data-ux-group="build"]').evaluate(e=>e.open),'active group auto-open');
  check(await page.locator('details[data-ux-panel="advanced"]').evaluate(e=>!e.open),'advanced panel collapsed');
  await page.locator('details[data-ux-panel="stats"]').evaluate(e=>e.open=true);
