@@ -1,7 +1,7 @@
 {
   "version": "3.0.0",
   "released": "2026-12-09",
-  "appVersion": "3.7.0",
+  "appVersion": "5.2.0",
   "coverage": "partial",
   "sources": [
     "https://meowdb.com/msclassic/monsters",
@@ -19,7 +19,17 @@
     "https://meowdb.com/msclassic/item-db/656",
     "https://meowdb.com/msclassic/item-db/699",
     "https://meowdb.com/msclassic/item-db/647",
-    "https://meowdb.com/msclassic/item-db/2527"
+    "https://meowdb.com/msclassic/item-db/2527",
+    "https://meowdb.com/msclassic/item-db/648",
+    "https://meowdb.com/msclassic/item-db/650",
+    "https://meowdb.com/msclassic/item-db/651",
+    "https://meowdb.com/msclassic/item-db/652",
+    "https://meowdb.com/msclassic/item-db/653",
+    "https://meowdb.com/msclassic/item-db/654",
+    "https://meowdb.com/msclassic/item-db/655",
+    "https://meowdb.com/msclassic/item-db/689",
+    "https://meowdb.com/msclassic/item-db/1435",
+    "https://meowdb.com/msclassic/item-db/917"
   ],
   "monsters": [
     {
@@ -3248,7 +3258,12 @@
       "change": "catalog reference",
       "source": "https://meowdb.com/msclassic/item-db/695",
       "observedAt": "2026-12-12",
-      "evidence": "database reference"
+      "evidence": "database reference",
+      "job": "thief",
+      "requirements": {
+        "dex": 40,
+        "luk": 85
+      }
     },
     {
       "name": "Arc Staff",
@@ -3314,6 +3329,171 @@
       "source": "https://meowdb.com/msclassic/item-db/2527",
       "observedAt": "2026-12-12",
       "evidence": "database reference"
+    },
+    {
+      "name": "Wooden Wand",
+      "type": "Wand",
+      "level": 10,
+      "watk": 18,
+      "matk": 27,
+      "slots": 7,
+      "job": "unknown",
+      "requirements": {
+        "int": 20
+      },
+      "source": "https://meowdb.com/msclassic/item-db/648",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Hardwood Wand",
+      "type": "Wand",
+      "level": 15,
+      "watk": 23,
+      "matk": 34,
+      "slots": 7,
+      "job": "unknown",
+      "requirements": {
+        "int": 30
+      },
+      "source": "https://meowdb.com/msclassic/item-db/650",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Metal Wand",
+      "type": "Wand",
+      "level": 20,
+      "watk": 21,
+      "matk": 41,
+      "slots": 7,
+      "job": "unknown",
+      "requirements": {
+        "int": 40,
+        "luk": 10
+      },
+      "source": "https://meowdb.com/msclassic/item-db/651",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Ice Wand",
+      "type": "Wand",
+      "level": 25,
+      "watk": 24,
+      "matk": 48,
+      "slots": 7,
+      "job": "mage",
+      "requirements": {
+        "int": 50,
+        "luk": 15
+      },
+      "source": "https://meowdb.com/msclassic/item-db/652",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Mithril Wand",
+      "type": "Wand",
+      "level": 30,
+      "watk": 27,
+      "matk": 55,
+      "slots": 7,
+      "job": "mage",
+      "requirements": {
+        "int": 60,
+        "luk": 20
+      },
+      "source": "https://meowdb.com/msclassic/item-db/653",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Wizard Wand",
+      "type": "Wand",
+      "level": 35,
+      "watk": 43,
+      "matk": 62,
+      "slots": 7,
+      "job": "mage",
+      "requirements": {
+        "int": 70,
+        "luk": 25
+      },
+      "source": "https://meowdb.com/msclassic/item-db/654",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Fairy Wand",
+      "type": "Wand",
+      "level": 40,
+      "watk": 48,
+      "matk": 69,
+      "slots": 7,
+      "job": "mage",
+      "requirements": {
+        "int": 80,
+        "luk": 30
+      },
+      "source": "https://meowdb.com/msclassic/item-db/655",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Steel Guards",
+      "type": "Claw",
+      "level": 30,
+      "watk": 22,
+      "matk": null,
+      "slots": 7,
+      "job": "thief",
+      "requirements": {
+        "dex": 30,
+        "luk": 65
+      },
+      "source": "https://meowdb.com/msclassic/item-db/689",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference"
+    },
+    {
+      "name": "Work Gloves",
+      "type": "Gloves",
+      "level": 10,
+      "watk": null,
+      "matk": null,
+      "slots": 5,
+      "job": "all",
+      "requirements": {},
+      "source": "https://meowdb.com/msclassic/item-db/1435",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference",
+      "wdef": 6,
+      "critRate": 1
+    },
+    {
+      "name": "Pan Lid",
+      "type": "Shield",
+      "level": 10,
+      "watk": null,
+      "matk": null,
+      "slots": 7,
+      "job": "all",
+      "requirements": {},
+      "source": "https://meowdb.com/msclassic/item-db/917",
+      "observedAt": "2026-12-13",
+      "evidence": "database reference",
+      "change": "catalog reference",
+      "wdef": 44
     }
   ],
   "conflicts": [
