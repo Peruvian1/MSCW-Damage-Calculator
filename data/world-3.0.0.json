@@ -1,0 +1,318 @@
+{
+  "patch": "3.0.0",
+  "asOf": "2026-12-12",
+  "coverage": "starter subset; not complete",
+  "maps": [
+    {
+      "name": "Dangerous Valley II",
+      "monsters": [
+        "Red Drake",
+        "Copper Drake",
+        "Fire Boar"
+      ],
+      "points": null,
+      "note": "Red Drake: 15 vs 17 reported spawn points; patch-specific count and timer require verification.",
+      "source": "https://planet-helper.com/gmsclassic/monsters/50-red-drake/",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Drake's Meal Table",
+      "monsters": [
+        "Cold Eye",
+        "Drake",
+        "Wild Kargo"
+      ],
+      "points": 39,
+      "note": "Reported client points: Cold Eye 9, Drake 22, Wild Kargo 7; listed total 39 includes other entry/rounding discrepancy.",
+      "source": "https://meowdb.com/msclassic/maps/010005090",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Wild Kargo's Area",
+      "monsters": [
+        "Wild Kargo",
+        "Cold Eye"
+      ],
+      "points": null,
+      "note": "Faster Wild Kargo respawn reported in patch; actual timer unknown.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "East Rocky Mountain VII",
+      "monsters": [
+        "Fire Boar",
+        "Copper Drake"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Monkey Swamp III",
+      "monsters": [
+        "Zombie Lupin"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Lorang and Clang",
+      "monsters": [
+        "Lorang",
+        "Clang"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Lorang Lorang Lorang",
+      "monsters": [
+        "Lorang",
+        "Tortie"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Sleepy Dungeon III",
+      "monsters": [
+        "Curse Eye",
+        "Lupin",
+        "Jr. Boogie 1"
+      ],
+      "points": null,
+      "note": "Reported monster types; variant identity not verified.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Sleepy Dungeon V",
+      "monsters": [
+        "Curse Eye",
+        "Lupin",
+        "Jr. Boogie 1"
+      ],
+      "points": null,
+      "note": "Reported monster types; variant identity not verified.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Remains <Tomb> II",
+      "monsters": [
+        "Skeledog",
+        "Mummydog"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Decayed Tunnel II",
+      "monsters": [
+        "Zombie Lupin"
+      ],
+      "points": null,
+      "note": "Zombie Lupin spawn points reported 7 to 4.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Precipice of Darkness",
+      "monsters": [
+        "Zombie Lupin"
+      ],
+      "points": null,
+      "note": "Zombie Lupin spawn points reported 7 to 6.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "The King's Sandbar",
+      "monsters": [
+        "Clang",
+        "Lorang",
+        "King Clang (Core)"
+      ],
+      "points": null,
+      "note": "Boss map; not a normal farming recommendation.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "The Dimlit Path",
+      "monsters": [
+        "Sporewood (The Road Home PQ)",
+        "Rotten Mushroom (The Road Home PQ)",
+        "Myewood (The Road Home PQ)"
+      ],
+      "points": null,
+      "note": "PQ; no normal spawn estimate.",
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "community/client reference; not measured"
+    }
+  ],
+  "drops": [
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Staff Magic Attack Scroll: Intermediate",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Flaming Feather",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Dragon Skin",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Kumbi Throwing Stars",
+      "monster": "Drake",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Kumbi Throwing Stars",
+      "monster": "Lupin",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Kumbi Throwing Stars",
+      "monster": "Fire Boar",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Cold Eye",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Icicle",
+      "monster": "Cold Eye",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Dagger Attack Scroll: Intermediate",
+      "monster": "Lupin",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Dagger Attack Scroll: Intermediate",
+      "monster": "Lorang",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Gloves Attack Scroll: Greater",
+      "monster": "Tortie",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Star Earrings",
+      "monster": "Zombie Lupin",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Diamond Ore",
+      "monster": "Fire Boar",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Diamond Ore",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Gloves Attack Scroll: Intermediate",
+      "monster": "Mushmom",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Claw Attack Scroll: Intermediate",
+      "monster": "Green Mushroom",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Claw Attack Scroll: Intermediate",
+      "monster": "Horny Mushroom",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Claw Attack Scroll: Intermediate",
+      "monster": "Zombie Mushroom",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Firefly Earrings",
+      "monster": "Darkwood (The Road Home PQ)",
+      "rate": null,
+      "status": "patch reference",
+      "source": "https://metacw.com/cw-update"
+    }
+  ],
+  "sources": [
+    "https://ms-classic.com/changelog/v3-0-0-dec-8",
+    "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+    "https://ccplz.cc/monsters/red-drake",
+    "https://meowdb.com/msclassic/maps/010005090",
+    "https://metacw.com/cw-update"
+  ],
+  "notes": [
+    "Drop rates are server-side and not supplied by the client changelog.",
+    "TOP/MID/BOT are user-defined measurements, not map geometry.",
+    "Spawn-point counts do not equal monsters per hour."
+  ]
+}
