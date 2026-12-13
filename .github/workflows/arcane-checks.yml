@@ -32,6 +32,7 @@ jobs:
           node scripts/test-arcane4.mjs
           node scripts/test-ux41.mjs
           node scripts/test-visual42.mjs
+          node scripts/test-equipment43.mjs
           node scripts/check-patch-source.mjs --test
   source-watch:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
