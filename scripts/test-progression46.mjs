@@ -1,0 +1,32 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {pp46Parse,pp46Route,pp46State,renderProgression46,baseProfile,findMob,state,render,aiOpts,aiConfig,WORLD_DATA,ciEntries,uxGroupFor};')();
+const p=a.baseProfile('il'),original=JSON.stringify(p),mobs=[a.findMob('Red Drake'),a.findMob('Wild Kargo')],o=a.aiOpts(a.aiConfig());
+const stages=a.pp46Parse('70,1000000\n75;2000000',p.level);
+assert.deepEqual(stages,[{level:70,exp:1000000},{level:75,exp:2000000}]);
+assert.throws(()=>a.pp46Parse('67,1000',p.level));
+assert.throws(()=>a.pp46Parse('70,0',p.level));
+assert.throws(()=>a.pp46Parse('70,1000\n69,1000',p.level));
+assert.throws(()=>a.pp46Parse('70,1e6',p.level));
+assert.deepEqual(a.pp46Parse('',p.level),[]);
+const r=a.pp46Route(p,stages,o,mobs,a.WORLD_DATA.maps,30,25,300);
+assert.equal(r.rows.length,2);
+assert.equal(r.rows[1].from,70);
+assert.ok(r.total>0);
+assert.equal(r.total,r.rows[0].hours+r.rows[1].hours);
+assert.ok(r.rows[0].best.maps.length>0);
+assert.ok(r.rows[0].best.one<=r.rows[0].best.two);
+assert.ok(r.rows[0].best.potions>0);
+assert.equal(a.pp46Route(p,stages,o,mobs,a.WORLD_DATA.maps,30,0,300).rows[0].best.potions,null);
+assert.equal(a.pp46Route(p,stages,{...o,active:0},mobs,a.WORLD_DATA.maps,30,25,300).total,null);
+assert.equal(JSON.stringify(p),original);
+assert.ok(a.ciEntries().some(x=>x[0]==='progression'));
+assert.equal(a.uxGroupFor('progression')[0],'farm');
+for(const lang of ['en','es']){
+ a.state.lang=lang;a.state.tab='progression';a.pp46State().raw='70,1000000';a.render();
+ assert.ok(a.renderProgression46().includes(lang==='en'?'Estimated hours':'Horas estimadas'));
+}
+console.log('Progression Planner regression tests passed');
