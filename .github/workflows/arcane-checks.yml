@@ -34,6 +34,7 @@ jobs:
           node scripts/test-visual42.mjs
           node scripts/test-farming43.mjs
           node scripts/test-build44.mjs
+          node scripts/test-market45.mjs
           node scripts/check-patch-source.mjs --test
   source-watch:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
