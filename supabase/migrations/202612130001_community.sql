@@ -10,7 +10,7 @@ create table public.arcane_builds (
  client_key text not null check (length(client_key) between 1 and 120),
  title text not null check (length(btrim(title)) between 1 and 100),
  visibility text not null default 'private' check (visibility in ('private','public')),
- build jsonb not null check (jsonb_typeof(build)='object' and build->>'format'='arcane-build-1' and jsonb_typeof(build->'profile')='object' and octet_length(build::text)<=16000),
+ build jsonb not null check (jsonb_typeof(build)='object' and coalesce(build->>'format'='arcane-build-1',false) and coalesce(jsonb_typeof(build->'profile')='object',false) and octet_length(build::text)<=16000),
  updated_at timestamptz not null default now(),
  unique(owner_id,client_key)
 );
