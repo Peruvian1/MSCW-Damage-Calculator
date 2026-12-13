@@ -1,0 +1,30 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const api=new Function(setup+js+'\nreturn {mb45Parse,mb45Optimize,mb45Panel,baseProfile,findMob,state,render,wState};')();
+const p=api.baseProfile('il'),m=api.findMob('Red Drake'),original=JSON.stringify(p);
+const offers=[{id:'1',name:'A',slot:'Weapon',price:100000,minLevel:1,delta:{otherM:10}},{id:'2',name:'B',slot:'Weapon',price:200000,minLevel:1,delta:{otherM:30}},{id:'3',name:'C',slot:'Gloves',price:100000,minLevel:1,delta:{otherM:15}},{id:'4',name:'D',slot:'Overall',price:100000,minLevel:1,delta:{int:20}},{id:'5',name:'E',slot:'Bottom',price:100000,minLevel:1,delta:{int:10}},{id:'6',name:'F',slot:'Hat',price:1,minLevel:200,delta:{otherM:1000}}];
+const wrap=offers=>JSON.stringify({source:'manual',world:'Windia',offers});
+const a=api.mb45Optimize(p,m,api.mb45Parse(wrap(offers),p).offers,300000);
+assert.equal(a.eligible,5);
+assert.deepEqual(a.plans.map(x=>x.limit),[75000,150000,300000]);
+assert.deepEqual(a.plans[2].items.map(x=>x.id),['2','4']);
+assert.equal(a.plans[2].cost,300000);
+assert.equal(a.plans[0].damage,a.baseline);
+assert.equal(JSON.stringify(p),original);
+const b=api.mb45Optimize(p,m,offers,1000000).plans[2];
+assert.ok(!(b.items.some(x=>x.slot==='Overall')&&b.items.some(x=>x.slot==='Bottom')));
+assert.equal(new Set(b.items.map(x=>x.slot)).size,b.items.length);
+assert.throws(()=>api.mb45Parse(wrap([offers[0],offers[0]]),p));
+assert.throws(()=>api.mb45Parse(wrap([{...offers[0],price:-1}]),p));
+assert.throws(()=>api.mb45Parse(wrap([{...offers[0],delta:{unknown:5}}]),p));
+api.wState().marketBuild45=wrap([{...offers[0],name:'<img onerror=1>'}]);
+for(const lang of ['en','es']){
+ api.state.lang=lang;api.state.tab='inventory';api.render();
+ const panel=api.mb45Panel(p,m,1000000);
+ assert.ok(panel.includes('&lt;img'));
+ assert.ok(!panel.includes('<img'));
+}
+console.log('Market Build Planner regression checks passed');
