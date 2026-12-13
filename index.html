@@ -556,7 +556,7 @@ function pp46Route(p,stages,opts,mobs,maps,minLevel,mpCast,restore){
  const rows=stages.map(stage=>{
   const q={...p,apAnchor:p.apAnchor?{...p.apAnchor}:null,elemOverride:'auto'};reanchor(q);projectLevel(q,from);
   const ranked=mobs.filter(m=>m.level>=minLevel&&isNormalSpawn(m)).map(m=>({m,...aiFarm(q,m,opts,128)})).filter(x=>Number.isFinite(x.exp)&&x.exp>0).sort((a,b)=>b.exp-a.exp||a.m.name.localeCompare(b.m.name)).slice(0,3);
-  const choices=ranked.map(x=>({...x,maps:maps.filter(map=>map.monsters.includes(x.m.name)).map(map=>map.name),one:ciChanceN(q,x.m,1,512),two:ciChanceN(q,x.m,2,512),hours:stage.exp/x.exp,potions:restore>0?x.kills*x.casts*mpCast/restore:null}));
+  const choices=ranked.map(x=>({...x,maps:maps.filter(map=>map.monsters.includes(x.m.name)).map(map=>map.name),one:ciChanceN(q,x.m,1,512),two:ciChanceN(q,x.m,2,512),hours:stage.exp/x.exp,potions:restore>0&&mpCast>0?x.kills*x.casts*mpCast/restore:null}));
   const best=choices[0]||null,hours=best?.hours??null;
   if(hours===null)known=false;else total+=hours;
   const out={from,to:stage.level,exp:stage.exp,choices,best,hours,cumulative:known?total:null};from=stage.level;return out;
