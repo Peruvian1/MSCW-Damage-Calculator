@@ -469,8 +469,8 @@ function aiOpts(c){return {sec:aiNum(c.sec,1,.05,60),move:aiNum(c.move,.7,0,120)
 function aiRoll(p,r,rand){
  if(r.high<=0)return 0;
  let sum=0;for(let i=0;i<r.hits;i++){
-  const u=rand(),a=rand(),b=rand(),c=rand();if(u>=r.accuracy)continue;
-  let v=r.type==='physical'?r.power*r.watk*(.8+.2*a+(r.extra.primary*(r.extra.M+(1-r.extra.M)*b)*chRollW(r,rand)+r.extra.secondary)/100+r.ap/50)*r.mod:r.low+(r.high-r.low)*a;
+  const u=rand(),a=rand(),b=rand(),c=rand(),w=r.type==='physical'?chRollW(r,rand):0;if(u>=r.accuracy)continue;
+  let v=r.type==='physical'?r.power*r.watk*(.8+.2*a+(r.extra.primary*(r.extra.M+(1-r.extra.M)*b)*w+r.extra.secondary)/100+r.ap/50)*r.mod:r.low+(r.high-r.low)*a;
   if(p.critOn&&c<clamp(num(p.critRate)/100,0,1))v*=1+positive(p.critBonus)/100;
   sum+=Math.trunc(Math.min(99999,Math.max(1,v)));
  }return sum;
