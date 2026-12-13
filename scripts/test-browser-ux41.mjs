@@ -64,6 +64,25 @@ try{
  await page.locator('.ux-live-value strong').waitFor();
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile simulator no overflow');
  await page.screenshot({path:'artifacts/ux41/mobile-simulator.png',fullPage:true});
+ await page.locator('#ux-menu-toggle').click();
+ await page.locator('details[data-ux-group="build"] summary').evaluate(e=>{if(!e.parentElement.open)e.click();});
+ await page.locator('#nav [data-tab="inventory"]').click();
+ check(await page.locator('[data-eq-slot]').count()===12,'12 equipment slots');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile equipment no overflow');
+ await page.locator('[data-eq-slot="Weapon"]').click();
+ await page.locator('#eq-name').fill('Test wand');
+ await page.locator('#eq-stat-wandBase').fill('10');
+ await page.locator('#eq-cost').fill('1000000');
+ await page.locator('[data-eq-action="save"]').click();
+ check(await page.locator('[data-eq-slot="Weapon"]').innerText().then(x=>x.includes('Test wand')),'slot saved');
+ check(await page.locator('.eq-comparison').innerText().then(x=>x.includes('1,000,000')),'cost counted');
+ await page.setViewportSize({width:1440,height:1000});
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desktop equipment no overflow');
+ await page.screenshot({path:'artifacts/ux41/desktop-equipment.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ await page.screenshot({path:'artifacts/ux41/mobile-equipment.png',fullPage:true});
+ await page.locator('[data-eq-action="gear"]').click();
+ check(await page.locator('.gear-page').count()===1,'open gear draft');
  check(errors.length===0,'no page errors: '+errors.join(';'));
- console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
+ console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:6}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

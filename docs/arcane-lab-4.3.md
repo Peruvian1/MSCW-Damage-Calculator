@@ -1,0 +1,7 @@
+# Arcane Lab 4.3.0 Beta — Equipment Workbench
+
+Twelve visual proposal slots. Select a slot, enter a proposed item name (or select a name from the partial reference catalog), enter one or more **net stat differences from the current build**, and save once. A slot has one proposal with one total mesos cost, even when it has several stats. Existing World Lab proposal rows remain supported and are consolidated only upon saving the selected slot. Local-only; no Supabase changes.
+
+Effective damage, one-shot, casts for modeled ≥95% kill probability, total cost and damage increase per million mesos are derived from the existing simulator. Enumerate up to 4096 subsets of saved slot bundles for the budget optimizer. No game inventory import, full item-stat inference, automatic requirements or slot compatibility enforcement; zero cost means zero, not unknown. Catalog selection fills name only. Unsaved editor input is not included. Baseline fingerprint warns if the base build changes and requires explicit confirmation before saving or copying existing differences. Copy opens Gear Lab draft; applying to active profile remains a separate confirmation. Existing legacy proposals have no historical fingerprint and initialize from the current build.
+
+New automated suite: scripts/test-equipment43.mjs. Browser tests exercise editing and copying a slot; actual game behavior still not independently validated. 
