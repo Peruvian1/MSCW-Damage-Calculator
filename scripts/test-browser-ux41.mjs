@@ -19,6 +19,8 @@ try{
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.ux-home-hero').waitFor();
  check(await page.locator('.ux-task-grid .ux-task').count()===4,'four primary tasks');
+ check(await page.locator('.ux50-tools .ux-task').count()===4,'four 5.0 workflow shortcuts');
+ check(await page.locator('.ux50-metrics strong').count()===3,'context metrics');
  check(await page.locator('.ux-character-mark .vi-icon svg').count()===1,'local class artwork');
  check(await page.locator('img.vi-reference').count()===0,'external sprites off by default');
  check(await page.locator('.ux-nav-group').count()===8,'eight navigation groups');
@@ -58,6 +60,8 @@ try{
  check(await page.locator('#nav').isVisible(),'mobile navigation open');
  await page.locator('#nav [data-tab="home"]').click();
  check(await page.locator('#nav').isHidden(),'mobile navigation closes after selection');
+ check(await page.locator('.ux50-recent [data-tab="sim"]').count()===1,'recent tool preserved');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'5.0 mobile workspace no overflow');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile home no overflow');
  await page.screenshot({path:'artifacts/ux41/mobile-home.png',fullPage:true});
  await page.locator('.ux-task-grid [data-tab="sim"]').click();
