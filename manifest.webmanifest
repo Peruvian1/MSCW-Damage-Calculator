@@ -1,0 +1,17 @@
+{
+  "name": "Arcane Lab — MSCW Damage Calculator",
+  "short_name": "Arcane Lab",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090e19",
+  "theme_color": "#080f1d",
+  "icons": [
+    {
+      "src": "icons/arcane.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
