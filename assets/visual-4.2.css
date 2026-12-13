@@ -1,0 +1,24 @@
+/* 4.2 — original pixel-inspired category marks and optional reference sprites */
+.vi-icon{position:relative;display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid #4b4563;border-radius:7px;background:#1d2132;color:#bba7ff;vertical-align:middle;overflow:hidden}
+.vi-icon svg{width:22px;height:22px;display:block;shape-rendering:crispEdges}
+.vi-icon.vi-large{width:58px;height:58px;border-radius:11px}
+.vi-icon.vi-large svg{width:40px;height:40px}
+.vi-icon.vi-mob{color:#ffab96;background:#30252d;border-color:#6e4d51}
+.vi-icon.vi-item{color:#eac18a;background:#2b2925;border-color:#66553b}
+.vi-icon.vi-skill{color:#91d3ff;background:#222c40;border-color:#435f7b}
+.vi-icon.vi-map{color:#79d7b8;background:#20312e;border-color:#41665a}
+.vi-icon.vi-mage{color:#c5acff}.vi-icon.vi-warrior{color:#f5b88f}.vi-icon.vi-thief{color:#a0d7cf}.vi-icon.vi-archer{color:#b4df8c}
+.vi-reference{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;padding:3px;image-rendering:pixelated;opacity:0;background:inherit}
+.vi-reference.vi-loaded{opacity:1}
+.vi-entity{display:inline-flex;align-items:center;gap:8px;max-width:100%;vertical-align:middle}.vi-entity>span:last-child{overflow-wrap:anywhere}
+.click>.vi-icon{margin-right:7px}
+.ux-character-mark{width:58px;height:58px;background:transparent;border:0}
+.ux-jobbar .jobicon{display:inline-flex;margin-right:5px}.ux-jobbar .vi-icon{width:24px;height:24px;border-radius:5px}.ux-jobbar .vi-icon svg{width:18px;height:18px}
+.vi-match{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:8px;align-items:center;margin-top:12px}
+.vi-match>div{display:flex;gap:8px;align-items:center;min-width:0}
+.vi-match>div>span:last-child{min-width:0}.vi-match strong,.vi-match small{display:block;overflow-wrap:anywhere}.vi-match strong{font-size:12px}.vi-match small{color:var(--dim);font-size:10px}.vi-versus{color:var(--dim);text-align:center}
+.vi-match .vi-large{width:46px;height:46px}.vi-match .vi-large svg{width:32px;height:32px}
+.vi-toggle{display:flex;align-items:center;gap:8px;margin-top:14px;padding:9px;background:#1b2333;border-radius:8px}.vi-credit{margin:8px 0 0}
+.vi-map-mobs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.vi-map-mobs .vi-entity{padding:5px 8px;background:#101622;border:1px solid var(--stroke);border-radius:8px}
+.world-inventory>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;padding:14px}.world-inventory .vi-large{width:48px;height:48px}
+@media(max-width:760px){.vi-match .vi-large{width:38px;height:38px}.vi-match .vi-large svg{width:26px;height:26px}.vi-match{gap:5px}.vi-match>div{gap:5px}.vi-match strong{font-size:11px}.vi-icon{width:26px;height:26px}.vi-icon svg{width:18px;height:18px}}
