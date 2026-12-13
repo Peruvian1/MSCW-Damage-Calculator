@@ -167,7 +167,9 @@
       "monster": "Red Drake",
       "rate": null,
       "status": "community reported",
-      "source": "https://ccplz.cc/monsters/red-drake"
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-25",
+      "observedAt": "2026-12-12"
     },
     {
       "item": "Staff Magic Attack Scroll: Intermediate",
@@ -194,36 +196,46 @@
       "item": "Kumbi Throwing Stars",
       "monster": "Drake",
       "rate": null,
-      "status": "community reported; pre-patch association",
-      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-31",
+      "observedAt": "2026-12-12"
     },
     {
       "item": "Kumbi Throwing Stars",
       "monster": "Lupin",
       "rate": null,
-      "status": "community reported; pre-patch association",
-      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-18",
+      "observedAt": "2026-12-12"
     },
     {
       "item": "Kumbi Throwing Stars",
       "monster": "Fire Boar",
       "rate": null,
-      "status": "community reported; pre-patch association",
-      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+      "status": "unconfirmed legacy report",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "note": "Not listed in the current throwing-star report summary; absence is not proof of no drop.",
+      "comparisonSource": "https://meowdb.com/msclassic/item-db/use/throwing-stars"
     },
     {
       "item": "Mokbi Throwing Stars",
       "monster": "Cold Eye",
       "rate": null,
-      "status": "community reported; pre-patch association",
-      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+      "status": "unconfirmed legacy report",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "note": "Not listed in the current throwing-star report summary; absence is not proof of no drop.",
+      "comparisonSource": "https://meowdb.com/msclassic/item-db/use/throwing-stars"
     },
     {
       "item": "Icicle",
       "monster": "Cold Eye",
       "rate": null,
-      "status": "community reported; pre-patch association",
-      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-31",
+      "observedAt": "2026-12-12"
     },
     {
       "item": "Dagger Attack Scroll: Intermediate",
@@ -301,6 +313,123 @@
       "rate": null,
       "status": "patch reference",
       "source": "https://metacw.com/cw-update"
+    },
+    {
+      "item": "Ilbi Throwing Stars",
+      "monster": "Mushmom",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-21",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Ilbi Throwing Stars",
+      "monster": "Taurospear",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-12",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Ilbi Throwing Stars",
+      "monster": "Rotten Mushmom",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-11-30",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Tauromacis",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-31",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Commander Skeleton",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Taurospear",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Tobi Throwing Stars",
+      "monster": "Dark Stone Golem",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-25",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Tobi Throwing Stars",
+      "monster": "Wild Kargo",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Jr. Wraith",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-17",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Clang",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Croco",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Wooden Top",
+      "monster": "Dark Axe Stump",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-17",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Wolbi Throwing Stars",
+      "monster": "Fire Boar",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-17",
+      "observedAt": "2026-12-12"
     }
   ],
   "sources": [
@@ -308,11 +437,102 @@
     "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
     "https://ccplz.cc/monsters/red-drake",
     "https://meowdb.com/msclassic/maps/010005090",
-    "https://metacw.com/cw-update"
+    "https://metacw.com/cw-update",
+    "https://meowdb.com/msclassic/item-db/use/throwing-stars"
   ],
   "notes": [
     "Drop rates are server-side and not supplied by the client changelog.",
     "TOP/MID/BOT are user-defined measurements, not map geometry.",
     "Spawn-point counts do not equal monsters per hour."
+  ],
+  "ammunition": [
+    {
+      "name": "Hwabi Throwing Stars",
+      "watk": 29,
+      "stack": 800,
+      "recharge": 2.5,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Ilbi Throwing Stars",
+      "watk": 27,
+      "stack": 800,
+      "recharge": 2.2,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Steely Throwing Knives",
+      "watk": 25,
+      "stack": 1000,
+      "recharge": 1.8,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Tobi Throwing Stars",
+      "watk": 23,
+      "stack": 1000,
+      "recharge": 1.5,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Icicle",
+      "watk": 21,
+      "stack": 800,
+      "recharge": 1.2,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Kumbi Throwing Stars",
+      "watk": 21,
+      "stack": 700,
+      "recharge": 1.2,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Mokbi Throwing Stars",
+      "watk": 19,
+      "stack": 700,
+      "recharge": 1,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Wooden Top",
+      "watk": 19,
+      "stack": 800,
+      "recharge": 1,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Snowball",
+      "watk": 17,
+      "stack": 800,
+      "recharge": 0.7,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Wolbi Throwing Stars",
+      "watk": 17,
+      "stack": 500,
+      "recharge": 0.7,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Subi Throwing Stars",
+      "watk": 15,
+      "stack": 500,
+      "recharge": 0.5,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    }
   ]
 }
