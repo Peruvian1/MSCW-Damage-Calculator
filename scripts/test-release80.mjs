@@ -40,4 +40,4 @@ assert.throws(()=>a.dp78Profile({...p,job:'__proto__'}));
 assert.throws(()=>a.dp78Profile({...p,skill:'constructor'}));
 assert.throws(()=>a.dp78Stage(JSON.stringify({...b,sessions:[{...b.sessions[0],minutes:-1}]})));
 for(const lang of ['en','es'])for(const tab of ['home','datacatalog','combatlog','combat','records','communityrank','docs']){a.state.lang=lang;a.state.tab=tab;a.render();}
-assert.ok(/(?:8\.[01]|9\.0)\.0 Beta/.test(html));console.log('Arcane Lab 7.1–8.0 regression checks passed');
+assert.ok(/(?:8\.[01]|9\.0|10\.0)\.0 Beta/.test(html));console.log('Arcane Lab 7.1–8.0 regression checks passed');
