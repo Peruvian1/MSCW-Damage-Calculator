@@ -1,0 +1,5 @@
+# Arcane Lab 5.5.0 Beta — Performance Optimization
+
+Adds a 512-entry bounded in-memory LRU for deterministic damage probability results, keyed by the combat-roll inputs, target HP/name, cast count and sample count. Cache hits return copies; cache is not persisted. Kill trials stop rolling once the target dies and record all remaining cumulative successes. Monster lookup uses a name index and cached sorted list, refreshed when custom-monster data changes. No sample reductions or formula changes. Regression checks compare all ten classes at four target HP values against the original full-loop reference, test key changes, eviction, result copies and custom-monster updates.
+
+Development microbenchmark, same runtime, Assassin profile: five repeated Finder calculations 1175 ms (5.4) vs 215 ms (5.5); twenty repeated 4600-sample probability calculations 1036 ms vs 49 ms. Forty cross-version results exactly matched at 256 samples. These are warm/repeated computation measurements, not a browser load-time or network benchmark. First-run performance and device results vary. No new dependencies, APIs, database operations or costs.
