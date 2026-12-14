@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {sc81Parse,sc81Consensus,sc81Missing,sc81ValidField,scanRaw,scanValues,inferScanClass,renderScanner,state};')();
+const stats=a.sc81Parse('LEVEL 87\nSTR 4\nDEX 4\nINT 45O (410+40)\nLUK 42 (37+5)','stat');
+assert.deepEqual(stats.values,{level:'87',str:'4',dex:'4',int:'450',luk:'42'});
+const gear=a.sc81Parse('Type: Wand\nWeapon Attack: +56 (54+2)\nMagic Attack: +9S (83+12)\nMagic Def: +10\nREQ LUK 40','weapon');
+assert.deepEqual(gear.values,{weaponAttack:'56',weaponMagic:'95'});
+assert.deepEqual(a.sc81Parse('INT 45 (410+40)','stat').conflicts,['int']);
+assert.deepEqual(a.sc81Parse('INT 450\nINT 451','stat').conflicts,['int']);
+assert.deepEqual(a.sc81Parse('INT 450xyz\nLEVEL 201\nDEX 0','stat').values,{});
+assert.equal(a.sc81Parse('DEX\n4','stat').values.dex,'4');
+assert.deepEqual(a.sc81Consensus([gear,gear]).evidence,{weaponAttack:'agreement',weaponMagic:'agreement'});
+const conflicting=a.sc81Consensus([gear,a.sc81Parse('Magic Attack: 96','weapon')]);
+assert.equal(conflicting.evidence.weaponMagic,'conflict');assert.equal(conflicting.values.weaponMagic,undefined);
+assert.deepEqual(a.sc81Missing('il',{...stats.values,...gear.values}),['gloveMagic']);
+assert.deepEqual(a.sc81Missing('il',{...stats.values,...gear.values,gloveMagic:'0'}),[]);
+assert.ok(a.sc81Missing('assassin',{...stats.values,...gear.values,gloveAttack:'0'}).includes('throwingStarAttack'));
+assert.equal(a.sc81ValidField('level','201'),false);assert.equal(a.sc81ValidField('gloveMagic','0'),true);
+a.scanRaw.weapon='Type: Wand';assert.equal(a.inferScanClass().job,null);
+for(const lang of ['en','es']){a.state.lang=lang;assert.ok(a.renderScanner().includes('scan-confirm'));}
+assert.ok(html.includes('8.1.0 Beta'));console.log('8.1 scanner parser and review regression checks passed');
