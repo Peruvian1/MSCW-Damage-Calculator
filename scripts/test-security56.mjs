@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {wImportBuild,wSharePayload,baseProfile};')();
+for(const v of ['null','[]','{}','{"format":"arcane-build-1","profile":{"job":"constructor"}}','{"format":"arcane-build-1","profile":{"job":"__proto__"}}','x'.repeat(64001)])assert.throws(()=>a.wImportBuild(v));
+const valid=a.wSharePayload(a.baseProfile('il'));assert.equal(a.wImportBuild(valid).job,'il');
+assert.equal(a.wImportBuild('https://example.invalid/#build='+encodeURIComponent(valid)).job,'il');
+const bad=JSON.parse(valid);bad.profile.skill='constructor';assert.notEqual(a.wImportBuild(JSON.stringify(bad)).skill,'constructor');
+bad.profile.name='x'.repeat(17000);assert.throws(()=>a.wImportBuild(JSON.stringify(bad)));
+const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+const handlers={};const scope='https://example.invalid/app/';
+new Function('self','fetch','caches','URL',sw)({registration:{scope},addEventListener:(k,f)=>handlers[k]=f},()=>Promise.resolve({ok:false}),{},URL);
+function intercept(url,method='GET'){let intercepted=false;handlers.fetch({request:{url,method,mode:'navigate'},respondWith(p){intercepted=true;return p;}});return intercepted;}
+assert.equal(intercept(scope+'?code=temporary'),false);
+assert.equal(intercept(scope+'?error=denied'),false);
+assert.equal(intercept(scope+'community-config.json'),false);
+assert.equal(intercept('https://other.invalid/app/'),false);
+assert.equal(intercept(scope,'POST'),false);
+assert.equal(intercept(scope),true);
+assert.equal(intercept(scope+'index.html'),true);
+console.log('Security regression checks passed');
