@@ -176,7 +176,7 @@ try{
  // 9.0 capture permission path uses a synthetic canvas stream, never the actual game.
  await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
  await page.locator('[data-action="clearScreens"]').click();
- await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');ctx.fillStyle='#151515';ctx.fillRect(0,0,640,360);ctx.fillStyle='#fff';ctx.font='24px sans-serif';ctx.fillText('2400',60,60);window.__visionCanvas=canvas;window.__visionStream=canvas.captureStream(5);Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>window.__visionStream});});
+ await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');ctx.fillStyle='#151515';ctx.fillRect(0,0,640,360);ctx.fillStyle='#fff';ctx.font='24px sans-serif';ctx.fillText('2400',60,60);window.__visionCanvas=canvas;window.__visionStream=canvas.captureStream(5);window.__visionPaint=setInterval(()=>{ctx.fillStyle='#151515';ctx.fillRect(0,0,640,360);ctx.fillStyle='#fff';ctx.fillText('2400',60,60);},200);Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>window.__visionStream});});
  await page.locator('[data-av-action="start"]').click();
  await page.waitForFunction(()=>document.querySelector('#av-video').videoWidth===640);
  await page.locator('#a80-av-crop-w').fill('50');
@@ -207,7 +207,7 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'9.0 mobile vision no overflow');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
- check(await page.evaluate(()=>window.__visionStream.getTracks().every(t=>t.readyState==='ended')),'9.0 stop capture on navigation');
+ check(await page.evaluate(()=>{clearInterval(window.__visionPaint);return window.__visionStream.getTracks().every(t=>t.readyState==='ended');}),'9.0 stop capture on navigation');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
