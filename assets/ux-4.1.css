@@ -171,3 +171,18 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .vd61-designer .button{white-space:normal}
 @media(max-width:850px){.vd61-layout{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.vd61-board{padding:8px}.vd61-slots{gap:5px}.vd61-edit{min-height:100px}.vd61-designer .ux50-heading{flex-wrap:wrap}}
+
+
+/* 6.2 evidence library */
+.ck62-knowledge{min-width:0}
+.ck62-groups{display:grid;gap:10px;margin-top:12px}
+.ck62-group{min-width:0;border:1px solid var(--line,rgba(148,163,184,.25));border-radius:12px;background:rgba(128,112,190,.05)}
+.ck62-group summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+.ck62-group summary span{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.ck62-group summary span:last-child{text-align:right}
+.ck62-group summary small,.ck62-source small{opacity:.75;font-size:.78rem}
+.ck62-body{padding:0 14px 14px;overflow-wrap:anywhere}
+.ck62-source{border-top:1px solid var(--line,rgba(148,163,184,.25));padding:10px 0}
+.ck62-source small{display:block;margin-top:4px}
+.ck62-source p{margin:6px 0 0}
+@media(max-width:480px){.ck62-knowledge .ux50-heading{flex-wrap:wrap}.ck62-group summary{flex-direction:column;align-items:flex-start}.ck62-group summary span:last-child{text-align:left}}
