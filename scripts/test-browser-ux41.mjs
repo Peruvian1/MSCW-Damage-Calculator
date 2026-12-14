@@ -5,7 +5,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 const root=resolve('.');
 const server=createServer(async(req,res)=>{
- try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/,'')||'index.html',path=resolve(root,name);if(!path.startsWith(root+sep))throw Error('invalid path');const body=await readFile(path);res.writeHead(200,{'content-type':({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'})[extname(path)]||'application/octet-stream'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
+ try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/,'')||'index.html',path=resolve(root,name);if(!path.startsWith(root+sep))throw Error('invalid path');const body=await readFile(path);res.writeHead(200,{'content-type':({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.wasm':'application/wasm'})[extname(path)]||'application/octet-stream'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
 });
 await new Promise((resolve)=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/';
@@ -236,6 +236,18 @@ try{
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
  check(await page.evaluate(()=>{clearInterval(window.__visionPaint);return window.__visionStream.getTracks().every(t=>t.readyState==='ended');}),'9.0 stop capture on navigation');
+
+ // Real browser OCR regression, local pinned npm assets (no CDN or game capture).
+ await page.locator('#ux-menu-toggle').click();
+ await page.locator('#nav details[data-ux-group="build"]').evaluate(e=>e.open=true);
+ await page.locator('#nav [data-tab="scan"]').click();
+ await page.evaluate(()=>{delete window.Tesseract;});
+ await page.addScriptTag({url:base+'node_modules/tesseract.js/dist/tesseract.min.js'});
+ await page.evaluate(base=>{const real=window.Tesseract;window.Tesseract={...real,createWorker:(lang,oem,opts={})=>real.createWorker(lang,oem,{...opts,workerPath:base+'node_modules/tesseract.js/dist/worker.min.js',corePath:base+'node_modules/tesseract.js-core',langPath:base+'node_modules/@tesseract.js-data/eng/4.0.0_best_int',workerBlobURL:false,cacheMethod:'none'})};},base);
+ await page.locator('[data-s10-action="selftest"]').click();
+ await page.waitForFunction(()=>{const e=document.querySelector('#s10-result');return e?.getAttribute('data-tone')==='review'||e?.getAttribute('data-tone')==='error';},{},{timeout:100000});
+ const selftest=await page.locator('#s10-result').innerText();
+ check(selftest.includes('3/3 synthetic fields'),'10.0 real Tesseract browser OCR self-test: '+selftest);
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
