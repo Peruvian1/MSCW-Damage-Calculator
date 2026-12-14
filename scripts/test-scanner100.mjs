@@ -1,0 +1,22 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {s10Parse,s10NumericRegion,s10Quality,s10Mask,s10ValidCrop,s10Merge,s10ResetSlot,s10CanApply,s10Workspace,s10ImportPreview,scanValues,scanEvidence,state,render,manual:v=>s10Manual=v,review:v=>scanReviewed=v};')();
+const values=a.s10Parse('LEVEL 87 STR 4 DEX 4 INT 450 (410+40) LUK 42 (37+5)','stat').values;
+assert.deepEqual(values,{level:'87',str:'4',dex:'4',int:'450',luk:'42'});
+assert.equal(a.s10Parse('• Magic Attack: +95 (83+12)','weapon').values.weaponMagic,'95');
+assert.equal(a.s10NumericRegion('95 (83+12)','weaponMagic'),'95');assert.equal(a.s10NumericRegion('95 (83+11)','weaponMagic'),null);
+assert.equal(a.s10NumericRegion('450xyz','int'),null);assert.equal(a.s10NumericRegion('201','level'),null);
+assert.equal(a.s10NumericRegion('0','gloveMagic'),'0');
+assert.equal(a.s10ValidCrop([5,10,40,50]),true);assert.equal(a.s10ValidCrop([80,0,30,30]),false);
+assert.equal(a.s10Quality(new Uint8ClampedArray([0,0,0,255,0,0,0,255]),2,1).blank,true);
+const mask=new Uint8ClampedArray([220,220,220,255,30,20,40,255]);a.s10Mask(mask,2,1,'light');assert.deepEqual([...mask],[0,0,0,255,255,255,255,255]);
+Object.assign(a.scanValues,values,{weaponMagic:'95',gloveMagic:'14'});a.scanEvidence.int='manual';
+a.s10ResetSlot('stat');assert.equal(a.scanValues.int,'450');assert.equal(a.scanValues.level,'');
+a.s10Merge('stat',[a.s10Parse('LEVEL 87\nSTR 4\nDEX 4\nINT 451\nLUK 42','stat')]);assert.equal(a.scanValues.int,'450');
+assert.equal(a.s10CanApply(),false);a.manual(true);a.review(true);assert.equal(a.s10CanApply(),true);
+a.scanValues.gloveMagic='';assert.equal(a.s10CanApply(),false);
+for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='scan';a.render();assert.ok(a.s10Workspace().includes('s10-number-field'));assert.ok(a.s10ImportPreview().includes('450'));}
+assert.ok(html.includes('10.0.0 Beta'));console.log('Arcane Vision 10.0 recovery regression checks passed');
