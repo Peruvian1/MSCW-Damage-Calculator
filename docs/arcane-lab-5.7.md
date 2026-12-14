@@ -1,0 +1,7 @@
+# Arcane Lab 5.7 — Privacy hardening, phase 1
+
+Migration `20261214050549_arcane_build_anonymous_privacy` applied to the linked production project. Anonymous direct SELECT on arcane_builds is now limited to id, title, visibility, build, updated_at. Owner UUID and client_key are denied. Existing RLS and all authenticated grants are unchanged. The current public UI uses exactly these five fields, and the security-invoker activity count still works. Read-only role tests verified denied identifier reads, allowed public feed and activity count; no public builds existed during the check, so real-row and multi-account testing remains pending. No user rows or identifiers printed or altered. Security advisor findings unchanged.
+
+Authenticated users still have SELECT on owner_id/client_key for public builds; current save and own-list queries require these fields. Further hardening needs a compatible owner-only lookup/sync API and rollout before revoking authenticated privileges. Other public tables may expose account UUIDs; build JSON/title remain intentionally public if published. Public project URL and publishable key remain public by design. No changes to Discord OAuth, credentials or market, no added paid service.
+
+If an unexpected compatibility problem occurs, the previous anonymous grant can be restored with `grant select on public.arcane_builds to anon;` (this reopens the identifier exposure; use only as rollback).
