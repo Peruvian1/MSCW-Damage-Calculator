@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {fi59Parse,fi59Analyze,fi59Rank,fi59Panel,baseProfile,allMobs,WORLD_DATA,aiOpts,state,render};')();
+const p=a.baseProfile('il'),original=JSON.stringify(p),opts=a.aiOpts({}),parse=s=>a.fi59Parse(s,a.WORLD_DATA.maps,a.allMobs());
+const scenario='Dangerous Valley II; Red Drake; 2; 10; 2; 0.7; 100';
+const rows=parse(scenario+"\nWild Kargo's Area; Wild Kargo; 12; 10; 1; 0.7; 100");
+const history=[{map:'Dangerous Valley II',minutes:30,kills:300,exp:60000,earned:30000,spent:20000}];
+const x=a.fi59Analyze(p,rows,opts,24,300,100,history),r=x[0];
+assert.equal(r.spawn,360);assert.equal(r.kills,360);assert.equal(r.bottleneck,'spawn');
+assert.equal(r.exp,360*rows[0].mob.exp);assert.ok(Math.abs(r.potions-r.casts*24/300)<1e-9);assert.ok(Math.abs(r.net-(36000-r.potions*100-opts.fixed))<1e-9);
+assert.equal(r.historical.expH,120000);assert.equal(r.historical.netH,20000);assert.notEqual(r.exp,r.historical.expH);
+assert.equal(a.fi59Analyze(p,rows,opts,24,0,100,[])[0].net,null);
+assert.equal(a.fi59Analyze(p,parse(scenario.replace('; 2; 10','; 0; 10')),opts,24,300,100,[])[0].kills,0);
+assert.equal(a.fi59Analyze(p,rows,{...opts,spawn:100},24,300,100,[])[0].kills,100);
+assert.equal(a.fi59Rank(x,'exp')[0].map,"Wild Kargo's Area");
+assert.throws(()=>parse(scenario+'\n'+scenario));assert.throws(()=>parse(scenario.replace('; 2; 10','; 2; 0')));
+assert.throws(()=>parse(scenario.replace('Red Drake','Wild Kargo')));assert.throws(()=>parse('unknown; Red Drake; 2; 10; 2; .7; 100'));
+assert.equal(JSON.stringify(p),original);
+for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='farm';a.render();assert.ok(a.fi59Panel().includes('Farming Intelligence'));}
+console.log('Farming Intelligence regression checks passed');
