@@ -1,0 +1,26 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {pa63Rows,pa63Snapshot,pa63Compare,pa63Save,pa63Panel,pa63State,fa43Aggregate,baseProfile,findMob,compute,prof,state,wState,render};')();
+const now=Date.parse('2026-12-14T12:00:00Z');
+const row=(profile,date,minutes,exp,earned=0,spent=0)=>({profile,date,minutes,exp,earned,spent,kills:20,map:'Red Drake'});
+const rows=[row('a','2026-12-14',30,1000,0,10),row('a','2026-12-08',90,5000,0,30),row('a','2026-12-07',60,10),row('b','2026-12-14',60,99999),row(undefined,'2026-12-14',60,99999),row('a','2026-12-15',60,10)];
+const x=a.fa43Aggregate(a.pa63Rows(rows,'a',7,now)).total;
+assert.equal(x.count,2);assert.equal(x.hours,2);assert.equal(x.expH,3000);assert.equal(x.netH,-20);
+assert.equal(a.pa63Rows(rows,'a',0,now).length,3);
+const p=a.baseProfile('il','Test'),m=a.findMob('Red Drake'),s=a.pa63Snapshot(p,m,{avgEffective:1000},'a',now-86400000*3);
+const later={...s,at:new Date(now).toISOString(),level:s.level+2,damage:1200};
+const different={...s,at:new Date(now-86400000).toISOString(),scenario:'different',damage:2000};
+const c=a.pa63Compare([later,different,s,{...later,profile:'b',damage:99999}],'a');
+assert.equal(c.levelGain,2);assert.equal(c.damageGain,200);assert.ok(Math.abs(c.damagePct-20)<1e-9);
+assert.equal(a.pa63Compare([different,later],'a').damagePct,null);
+assert.equal(a.pa63Compare([s,{...later,skill:'other'}],'a').damageGain,null);
+assert.equal(a.pa63Snapshot(p,m,{avgEffective:NaN},'a',now),null);
+const before=JSON.stringify(a.prof());assert.equal(a.pa63Save(),true);assert.equal(a.pa63State().length,1);assert.equal(JSON.stringify(a.prof()),before);
+for(let i=0;i<51;i++)assert.equal(a.pa63Save(),true);
+assert.equal(a.pa63State().length,50);
+for(const lang of ['en','es']){a.state.lang=lang;for(const tab of ['home','records']){a.state.tab=tab;a.render();}assert.ok(a.pa63Panel(true).includes(lang==='en'?'Personal Analytics':'Analítica personal'));}
+assert.ok(html.includes('w.sessions.push({date,profile:state.current,'));
+console.log('Personal Analytics regression checks passed');
