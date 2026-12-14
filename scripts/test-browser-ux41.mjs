@@ -173,6 +173,34 @@ try{
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no import of empty OCR');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'8.1 mobile scanner no overflow');
 
+
+ // 10.0 recovery controls use deterministic OCR fixtures, independent of CDN availability.
+ await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
+ await page.locator('[data-scan-field="int"]').fill('450');
+ await page.evaluate(()=>{window.__retryPasses=0;window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>{window.__retryPasses++;return {data:{text:'LEVEL 87 STR 4 DEX 4 INT 451 LUK 42',confidence:85}};},terminate:async()=>{}})};});
+ await page.locator('#s10-mode').selectOption('deep');
+ await page.locator('[data-s10-retry="stat"]').click();
+ await page.waitForFunction(()=>window.__retryPasses===4&&!document.querySelector('[data-action="readScreens"]').disabled);
+ check(await page.locator('[data-scan-field="int"]').inputValue()==='450','10.0 manual value preserved across deep retry');
+ check(await page.locator('#s10-diagnostics').innerText().then(t=>t.includes('Light text')&&t.includes('85')),'10.0 diagnostics display per-pass data');
+ await page.locator('#scanRaw-weapon').fill('Magic Attack: +95 (83+12)');
+ await page.locator('[data-s10-parse="weapon"]').click();
+ check(await page.locator('[data-scan-field="weaponMagic"]').inputValue()==='95','10.0 edited text recovery');
+ await page.locator('[data-scan-field="gloveMagic"]').fill('14');
+ await page.locator('#scan-confirm').check();
+ check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 reviewed recovered fields');
+ await page.locator('[data-action="clearScreens"]').click();
+ await page.locator('#s10-manual').check();
+ for(const [k,v] of Object.entries({level:'87',str:'4',dex:'4',int:'450',luk:'42',weaponMagic:'95',gloveMagic:'14'}))await page.locator('[data-scan-field="'+k+'"]').fill(v);
+ await page.locator('#scan-confirm').check();
+ check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 explicit manual import without images');
+ check(await page.locator('#s10-import-preview').innerText().then(t=>t.includes('450')),'10.0 before/after preview');
+ await page.locator('#s10-manual').uncheck();
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'10.0 disabling manual mode restores screenshot gate');
+ await page.locator('[data-action="clearScreens"]').click();
+ await page.locator('#s10-mode').selectOption('standard');
+ // Reload one test image so the existing 9.0 readiness wait remains valid.
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'stat.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  // 9.0 capture permission path uses a synthetic canvas stream, never the actual game.
  await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
  await page.locator('[data-action="clearScreens"]').click();
