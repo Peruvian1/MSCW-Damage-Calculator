@@ -1,0 +1,5 @@
+# Arcane Lab 6.3.0 Beta — Personal Analytics
+
+Adds a local active-profile dashboard on Home and Farming Records. Newly saved farming sessions carry the current profile ID. Existing records without an ID remain unassigned and are excluded from personal totals; the historical all-profile panel stays unchanged. Filters cover the last 7 or 30 UTC calendar days or all recorded dates. Measured EXP/h and net mesos/h are time-weighted totals, with negative net mesos allowed.
+
+Record current build explicitly to capture level, skill, target, data patch and simulated effective damage/cast. Damage change compares the latest snapshot to the most recent earlier snapshot with matching job, skill, target stats and patch. This measures a change in simulation, not experimental damage or isolated equipment gain. Level change uses all saved snapshots. Retains the latest 50 snapshots per profile, 500 overall; records remain in local browser storage. No new backend, API, price feed or automatic recording. New tests use synthetic sessions and check profile isolation, time filtering, weighted rates, negative net, comparison rules, bounded history and bilingual rendering.
