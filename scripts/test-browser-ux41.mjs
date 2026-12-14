@@ -26,6 +26,14 @@ try{
  check(await page.locator('.ux-nav-group').count()===8,'eight navigation groups');
  check(await page.locator('#nav details[open]').count()<=1,'collapsed initial navigation');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desktop home no overflow');
+
+ await page.locator('[data-sa58-run]').click();
+ check(await page.locator('.in60-tile').count()===5,'6.0 unified decision tiles');
+ await page.locator('#sa58-ap').fill('6');
+ check(await page.locator('.in60-tile').count()===0,'6.0 stale decisions cleared');
+ await page.locator('[data-sa58-run]').click();
+ check(await page.locator('.in60-tile').count()===5,'6.0 analysis refresh');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'6.0 desktop no overflow');
  await page.screenshot({path:'artifacts/ux41/desktop-home.png',fullPage:true});
  await page.locator('.ux-task-grid [data-tab="sim"]').click();
  await page.locator('.ux-live-value strong').waitFor();
