@@ -1866,7 +1866,7 @@ async function a80Action(key){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a80-action]');if(b)a80Action(b.dataset.a80Action);});
 document.addEventListener('change',e=>{if(e.target.id==='a80-backup-file'){dp78Draft=null;a80Out('backup','');}else if(e.target.id?.startsWith('a80-')&&e.target.id!=='a80-restore-prefs'){const o=e.target.closest('.a80-panel')?.querySelector('.a80-output');if(o)o.innerHTML='';}});
 document.addEventListener('input',e=>{const el=e.target;if(el.id?.startsWith('a80-')&&el.id!=='a80-restore-prefs'&&el.id!=='a80-backup-file'){const o=el.closest('.a80-panel')?.querySelector('.a80-output');if(o)o.innerHTML='';}});
-if(typeof setInterval==='function'&&typeof navigator!=='undefined')setInterval(()=>{const el=$('a80-clock');if(!el)return;const t=a80State().timer;if(t)el.textContent=aiFmt(ft75Elapsed(t)/60000,2)+' min · '+t.name;},1000);
+if(typeof window!=='undefined'&&typeof window.setInterval==='function'&&window.document===document)window.setInterval(()=>{const el=$('a80-clock');if(!el)return;const t=a80State().timer;if(t)el.textContent=aiFmt(ft75Elapsed(t)/60000,2)+' min · '+t.name;},1000);
 
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='undefined'&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 wInitShare();
