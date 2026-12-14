@@ -85,6 +85,14 @@ try{
  await page.locator('[data-pp46="calc"]').click();
  check(await page.getByText('Estimated hours',{exact:true}).count()===1,'progression calculates milestone');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile progression no overflow');
+ await page.locator('#r70-progress-exp').fill('1000');
+ await page.locator('#r70-progress-rate').fill('100');
+ await page.locator('#r70-progress-days').fill('7');
+ await page.locator('#r70-progress-hours').fill('2');
+ await page.locator('[data-r70-run="progress"]').click();
+ check(await page.locator('#r70-out-progress tbody tr').count()===7,'7.0 progression schedule seven days');
+ await page.locator('#r70-progress-exp').fill('2000');
+ check(await page.locator('#r70-out-progress').innerHTML()==='','7.0 stale schedule cleared');
 
  await page.locator('#ux-menu-toggle').click();
  const buildGroup=page.locator('#nav details[data-ux-group="build"]');
@@ -106,6 +114,12 @@ try{
  check(await page.evaluate(()=>{const e=document.querySelector('.vd61-designer');return e.scrollWidth<=e.clientWidth+2}),'6.1 mobile designer no overflow');
  await page.locator('[data-vd61-copy]').click();
  check(await page.locator('#gear-glovesM').inputValue()==='12','6.1 selected proposal copied to draft');
+ await page.locator('#r70-build-ap').fill('5');
+ await page.locator('[data-r70-run="build"]').click();
+ check(await page.locator('#r70-out-build tbody tr').count()===1,'7.0 combined build result');
+ await page.locator('#gear-glovesM').fill('13');
+ check(await page.locator('#r70-out-build').innerHTML()==='','7.0 gear edit clears stale analysis');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
