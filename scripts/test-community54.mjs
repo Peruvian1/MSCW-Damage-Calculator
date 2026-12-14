@@ -1,0 +1,24 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {cb54Profile,cb54Compare,cb54Panel,baseProfile,findMob,wSharePayload,state,render,cmBuildPayload};')();
+const p=a.baseProfile('il'),m=a.findMob('Red Drake'),original=JSON.stringify(p);
+const b=(q,id,visibility='public')=>({id,title:id,visibility,build:JSON.parse(a.wSharePayload(q))});
+const rows=[b(p,'baseline'),b({...p,otherM:p.otherM+20},'upgrade'),b({...p,otherM:1e5},'private','private'),{id:'invalid',visibility:'public',build:{format:'arcane-build-1',profile:{job:'il'}}},b(a.baseProfile('assassin'),'assassin'),b(p,'baseline')];
+const x=a.cb54Compare(rows,p,m,{});
+assert.deepEqual(x.rows.map(z=>z.id),['upgrade','baseline']);
+assert.equal(x.skipped,1);
+assert.ok(x.rows[0].delta>0);
+assert.equal(x.rows[1].delta,0);
+assert.equal(a.cb54Compare(rows,p,m,{job:'all'}).rows.length,3);
+assert.equal(a.cb54Compare(rows,p,m,{query:'upgrade'}).rows.length,1);
+assert.equal(a.cb54Compare(rows,p,m,{min:69}).rows.length,0);
+assert.equal(a.cb54Compare(rows,p,m,{min:80,max:60}).rows.length,0);
+assert.equal(a.cb54Profile({format:'arcane-build-1',profile:{job:'constructor'}}),null);
+assert.equal(a.cb54Profile(b({...p,manualBonus:-20},'negative').build).manualBonus,-20);
+assert.equal(a.cb54Profile(a.cmBuildPayload(p,{title:'Test',visibility:'public'},'uid','key').build).job,'il');
+assert.equal(JSON.stringify(p),original);
+for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='cloudbuilds';a.render();assert.ok(a.cb54Panel().includes(lang==='en'?'Community Build Comparison':'Comparador de builds comunitarias'));}
+console.log('Community builds regression checks passed');
