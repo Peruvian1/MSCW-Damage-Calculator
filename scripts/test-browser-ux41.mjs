@@ -145,6 +145,33 @@ try{
  await page.locator('[data-a80-action="wiki"]').click();
  check(await page.locator('#a80-out-wiki .a80-article').count()>=1,'8.0 wiki result');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'8.0 mobile catalog no overflow');
+
+ // Browser integration uses deterministic mock OCR outputs, not a real accuracy benchmark.
+ await page.locator('#ux-menu-toggle').click();
+ await page.locator('#nav details[data-ux-group="build"]').evaluate(e=>e.open=true);
+ await page.locator('#nav [data-tab="scan"]').click();
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no premature import');
+ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=120;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,120,80);ctx.fillStyle='#000';ctx.fillText('OCR test',10,30);return c.toDataURL('image/png').split(',')[1];});
+ for(const slot of ['stat','weapon','gloves'])await page.locator('[data-scan-file="'+slot+'"]').setInputFiles({name:slot+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await page.evaluate(()=>{window.__scanCalls=0;window.__scanWorkers=0;window.__scanTerminated=0;window.Tesseract={createWorker:async()=>{window.__scanWorkers++;return {setParameters:async()=>{},recognize:async()=>{const slot=Math.floor(window.__scanCalls++/2);return {data:{text:['LEVEL 87\nSTR 4\nDEX 4\nINT 45O (410+40)\nLUK 42 (37+5)','Type: Wand\nMagic Attack: +9S (83+12)','Magic Attack: +14 (9+5)'][slot]||''}};},terminate:async()=>{window.__scanTerminated++;}};}};});
+ await page.locator('[data-action="readScreens"]').click();
+ await page.waitForFunction(()=>document.querySelector('#scanMessage')?.textContent.includes('7/7 required fields filled')&&window.__scanTerminated===1);
+ check(await page.locator('[data-scan-field="int"]').inputValue()==='450','8.1 correct OCR numeric token');
+ check(await page.locator('[data-scan-field="weaponMagic"]').inputValue()==='95','8.1 correct item total');
+ check(await page.evaluate(()=>window.__scanWorkers===1&&window.__scanCalls===6),'8.1 one worker six passes');
+ check(await page.locator('#scanMessage').getAttribute('data-tone')==='review','8.1 result is not false success');
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 requires review');
+ await page.locator('#scan-confirm').check();
+ check(await page.locator('[data-action="applyScreens"]').isEnabled(),'8.1 reviewed result may apply');
+ await page.locator('[data-scan-field="gloveMagic"]').fill('');
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 blank glove bonus blocks import');
+ check(!(await page.locator('#scan-confirm').isChecked()),'8.1 edit invalidates review');
+ await page.evaluate(()=>{window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:''}}),terminate:async()=>{}})};});
+ await page.locator('[data-action="readScreens"]').click();
+ await page.waitForFunction(()=>document.querySelector('#scanMessage')?.getAttribute('data-tone')==='error');
+ check(await page.locator('#scanMessage').innerText().then(t=>t.includes('No required values detected')),'8.1 empty OCR explicit error');
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no import of empty OCR');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'8.1 mobile scanner no overflow');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
