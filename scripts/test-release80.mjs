@@ -3,6 +3,14 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
 const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+// Node 22 exposes navigator but is not a browser. A timer must not keep test processes alive.
+let nodeTimers=0;
+new Function('navigator','setInterval',setup+js)({},()=>{nodeTimers++;return 1;});
+assert.equal(nodeTimers,0,'Node test context must not create a persistent browser timer');
+let browserTimers=0;
+const browserSetup=setup.replace('const window={addEventListener(){},scrollTo(){}};', 'const window={document,addEventListener(){},scrollTo(){},setInterval:registerTimer};');
+new Function('navigator','registerTimer',browserSetup+js)({},()=>{browserTimers++;return 1;});
+assert.equal(browserTimers,1,'Real browser-like context registers the clock');
 const a=new Function(setup+js+'\nreturn {dc71Audit,diPublished,el72Record,aa73Answer,mm74Compare,ft75Elapsed,ft75Transition,lb76Rank,wk77Search,dp78Export,dp78Stage,dp78Merge,dp78Profile,baseProfile,findMob,prof,state,render,allMobs,aiOpts,JOBS,wSharePayload};')();
 const p=a.prof(),m=a.findMob('Red Drake'),before=JSON.stringify(p);
 const audit=a.dc71Audit(a.diPublished());
