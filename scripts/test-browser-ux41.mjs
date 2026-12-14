@@ -194,7 +194,9 @@ try{
  for(const [k,v] of Object.entries({level:'87',str:'4',dex:'4',int:'450',luk:'42',weaponMagic:'95',gloveMagic:'14'}))await page.locator('[data-scan-field="'+k+'"]').fill(v);
  await page.locator('#scan-confirm').check();
  check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 explicit manual import without images');
- check(await page.locator('#s10-import-preview').innerText().then(t=>t.includes('450')),'10.0 before/after preview');
+ await page.locator('details:has(#s10-import-preview) > summary').click();
+ check(await page.locator('#s10-import-preview').isVisible(),'10.0 preview opened');
+ check(await page.locator('#s10-import-preview tbody tr').filter({has:page.locator('td').getByText('INT',{exact:true})}).locator('td').last().innerText()==='450','10.0 before/after preview');
  await page.locator('#s10-manual').uncheck();
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'10.0 disabling manual mode restores screenshot gate');
  await page.locator('[data-action="clearScreens"]').click();
