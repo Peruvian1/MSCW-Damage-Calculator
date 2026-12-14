@@ -12,53 +12,124 @@ jobs:
   validate:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - run: |
-          node scripts/build-data.mjs --check
-          node scripts/build-world.mjs --check
-          node scripts/build-history.mjs --check
-          node scripts/test-patch.mjs
-          node scripts/test-intelligence.mjs
-          node scripts/test-world.mjs
-          node scripts/test-world-tools.mjs
-          node scripts/test-combat.mjs
-          node scripts/test-character.mjs
-          node scripts/test-data.mjs
-          node scripts/test-community.mjs
-          node scripts/test-arcane4.mjs
-          node scripts/test-ux41.mjs
-          node scripts/test-visual42.mjs
-          node scripts/test-farming43.mjs
-          node scripts/test-build44.mjs
-          node scripts/test-market45.mjs
-          node scripts/test-progression46.mjs
-          node scripts/test-calibration47.mjs
-          node scripts/test-release50.mjs
-          node scripts/test-formula51.mjs
-          node scripts/test-equipment52.mjs
-          node scripts/test-scroll53.mjs
-          node scripts/test-community54.mjs
-          node scripts/test-performance55.mjs
-          node scripts/test-security56.mjs
-          node scripts/test-advisor58.mjs
-          node scripts/test-farming59.mjs
-          node scripts/test-intelligence60.mjs
-          node scripts/test-designer61.mjs
-          node scripts/test-knowledge62.mjs
-          node scripts/test-analytics63.mjs
-          node scripts/test-release70.mjs
-          node scripts/test-release80.mjs
-          node scripts/check-patch-source.mjs --test
+      - name: build-data --check
+        timeout-minutes: 2
+        run: node scripts/build-data.mjs --check
+      - name: build-world --check
+        timeout-minutes: 2
+        run: node scripts/build-world.mjs --check
+      - name: build-history --check
+        timeout-minutes: 2
+        run: node scripts/build-history.mjs --check
+      - name: test-patch
+        timeout-minutes: 2
+        run: node scripts/test-patch.mjs
+      - name: test-intelligence
+        timeout-minutes: 2
+        run: node scripts/test-intelligence.mjs
+      - name: test-world
+        timeout-minutes: 2
+        run: node scripts/test-world.mjs
+      - name: test-world-tools
+        timeout-minutes: 2
+        run: node scripts/test-world-tools.mjs
+      - name: test-combat
+        timeout-minutes: 2
+        run: node scripts/test-combat.mjs
+      - name: test-character
+        timeout-minutes: 2
+        run: node scripts/test-character.mjs
+      - name: test-data
+        timeout-minutes: 2
+        run: node scripts/test-data.mjs
+      - name: test-community
+        timeout-minutes: 2
+        run: node scripts/test-community.mjs
+      - name: test-arcane4
+        timeout-minutes: 2
+        run: node scripts/test-arcane4.mjs
+      - name: test-ux41
+        timeout-minutes: 2
+        run: node scripts/test-ux41.mjs
+      - name: test-visual42
+        timeout-minutes: 2
+        run: node scripts/test-visual42.mjs
+      - name: test-farming43
+        timeout-minutes: 2
+        run: node scripts/test-farming43.mjs
+      - name: test-build44
+        timeout-minutes: 2
+        run: node scripts/test-build44.mjs
+      - name: test-market45
+        timeout-minutes: 2
+        run: node scripts/test-market45.mjs
+      - name: test-progression46
+        timeout-minutes: 2
+        run: node scripts/test-progression46.mjs
+      - name: test-calibration47
+        timeout-minutes: 2
+        run: node scripts/test-calibration47.mjs
+      - name: test-release50
+        timeout-minutes: 2
+        run: node scripts/test-release50.mjs
+      - name: test-formula51
+        timeout-minutes: 2
+        run: node scripts/test-formula51.mjs
+      - name: test-equipment52
+        timeout-minutes: 2
+        run: node scripts/test-equipment52.mjs
+      - name: test-scroll53
+        timeout-minutes: 2
+        run: node scripts/test-scroll53.mjs
+      - name: test-community54
+        timeout-minutes: 2
+        run: node scripts/test-community54.mjs
+      - name: test-performance55
+        timeout-minutes: 2
+        run: node scripts/test-performance55.mjs
+      - name: test-security56
+        timeout-minutes: 2
+        run: node scripts/test-security56.mjs
+      - name: test-advisor58
+        timeout-minutes: 2
+        run: node scripts/test-advisor58.mjs
+      - name: test-farming59
+        timeout-minutes: 2
+        run: node scripts/test-farming59.mjs
+      - name: test-intelligence60
+        timeout-minutes: 2
+        run: node scripts/test-intelligence60.mjs
+      - name: test-designer61
+        timeout-minutes: 2
+        run: node scripts/test-designer61.mjs
+      - name: test-knowledge62
+        timeout-minutes: 2
+        run: node scripts/test-knowledge62.mjs
+      - name: test-analytics63
+        timeout-minutes: 2
+        run: node scripts/test-analytics63.mjs
+      - name: test-release70
+        timeout-minutes: 2
+        run: node scripts/test-release70.mjs
+      - name: test-release80
+        timeout-minutes: 2
+        run: node scripts/test-release80.mjs
+      - name: check-patch-source --test
+        timeout-minutes: 2
+        run: node scripts/check-patch-source.mjs --test
   source-watch:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - run: node scripts/check-patch-source.mjs
