@@ -140,3 +140,13 @@ details[open]>summary .ux-nav-chevron{transform:none}
 #pp46-milestones{background:#101622;color:var(--text);border:1px solid var(--stroke);border-radius:8px;padding:10px;font:inherit;box-sizing:border-box}
 @media(max-width:680px){.ux50-workspace{padding:14px;gap:12px}.ux50-tools{grid-template-columns:minmax(0,1fr)}.ux50-metrics{grid-template-columns:minmax(0,1fr)}.ux50-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:10px}.ux50-metrics small{margin:0}.ux50-metrics strong{text-align:right}.ux50-status{border-radius:7px}}
 @media(prefers-reduced-motion:reduce){.ux50-tools .ux-task{transition:none}}
+
+
+/* 6.0 decision snapshot: responsive and independent of the existing task grid. */
+.in60-center{min-width:0}
+.in60-center .in60-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.in60-tile{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:14px;border:1px solid var(--line,rgba(148,163,184,.25));border-radius:12px;background:rgba(128,112,190,.055)}
+.in60-tile h3{margin:0 0 6px;font-size:1rem}
+.in60-tile p{margin:0 0 12px;overflow-wrap:anywhere;line-height:1.5;flex:1}
+.in60-tile .button{max-width:100%;white-space:normal;text-align:left}
+@media(max-width:680px){.in60-center .in60-grid{grid-template-columns:minmax(0,1fr)}.in60-center .ux50-heading{flex-wrap:wrap}}
