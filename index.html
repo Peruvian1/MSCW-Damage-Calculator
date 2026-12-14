@@ -454,7 +454,7 @@ function saveMob(){const m=target();const name=prompt(t('monster'),m.name);if(!n
 function newMob(){prof().targetName='Custom monster';prof().targetOverride=normalizeMob({name:'Custom monster',level:30,hp:1000,mdef:0,pdef:0,eva:0,exp:0,undead:false,custom:true,source:'Local user entry'});state.tab='sim';render();}
 function resetMob(){prof().targetOverride=null;render();}
 function saveAs(name,content,mime){const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
-function csv(rows){return '\ufeff'+rows.map(row=>row.map(x=>{const s=String(x??'');return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');}
+function csv(rows){return '\ufeff'+rows.map(row=>row.map(x=>{const raw=String(x??''),s=typeof x==='string'&&/^[\s\uFEFF]*[=+\-@\t\r]/.test(raw)?"'"+raw:raw;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',')).join('\r\n');}
 function exportMobs(){saveAs('arcane_lab_monsters_v2.csv',csv([['name','level','hp','mdef','pdef','eva','exp','undead','ice','fire','lightning','holy','poison','source'],...allMobs().map(x=>[x.name,x.level,x.hp,x.mdef,x.pdef,x.eva,x.exp,x.undead?1:0,...['ice','fire','lightning','holy','poison'].map(k=>x.relations[k]),x.source])]),'text/csv;charset=utf-8');}
 function exportCompare(){const p=prof();saveAs('arcane_lab_comparison_'+p.job+'.csv',csv([['monster','level','hp','mdef','pdef','exp','skill','min','avg','max','chance_1','chance_2','chance_3','chance_4','chance_5','chance_6'],...allMobs().map(m=>{const r=compute(p,m),c=probabilities(p,m,r,900);return [m.name,m.level,m.hp,m.mdef,m.pdef,m.exp,p.skill,(r.low*r.hits).toFixed(2),r.avg.toFixed(2),(r.high*r.hits).toFixed(2),...c.map(x=>(x*100).toFixed(2))];})]),'text/csv;charset=utf-8');}
 function csvParse(text){let list=[],row=[],field='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){field+='"';i++;}else if(ch==='"')quoted=false;else field+=ch;}else if(ch==='"')quoted=true;else if(ch===','){row.push(field);field='';}else if(ch==='\n'){row.push(field.replace(/\r$/,''));list.push(row);field='';row=[];}else field+=ch;}row.push(field.replace(/\r$/,''));if(row.some(x=>x!==''))list.push(row);return list;}
@@ -539,7 +539,12 @@ function aiPanel(content){return '<section class="dash-panel">'+content+'</secti
 function aiTable(headers,rows){return '<div class="tablebox"><table><thead><tr>'+headers.map(h=>'<th>'+safe(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+safe(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 function aiHeader(title,desc){const p=prof(),m=target();return '<div class="page-lead"><div class="section-eyebrow">ARCANE / INTELLIGENCE</div><div class="lead-row"><div><h1>'+safe(title)+'</h1><p>'+safe(desc)+'</p></div><button class="button" data-tab="sim">'+safe(aiL('Edit profile / target','Editar perfil / objetivo'))+'</button></div>'+aiHint(p.name+' · '+SKILLS[p.skill].name+' · '+m.name+' · '+fmt(m.hp)+' HP')+'</div>';}
 function aiInputs(){return '<div class="intel-fields">'+aiField('sec',aiL('Seconds / cast','Segundos / ataque'),.05,60,.05)+aiField('move',aiL('Movement / loot seconds per kill','Segundos de movimiento / loot por kill'),0,120,.1)+aiField('active',aiL('Active time (%)','Tiempo activo (%)'),0,100)+aiField('spawn',aiL('Spawn cap/h (0 = unlimited)','Límite spawn/h (0 = sin límite)'),0,1e6)+aiField('mesos',aiL('Gross mesos/kill','Mesos brutos/kill'),0,1e9)+aiField('potion',aiL('Potion cost/cast','Costo poción/ataque'),0,1e7)+aiField('fixed',aiL('Other costs/h','Otros costos/h'),0,1e9)+'</div>'+aiHint(aiL('Editable hypothetical assumptions; single-target model. No automatic drop, spawn or animation data. Use measured values for your map.','Supuestos hipotéticos editables; modelo de un objetivo. Sin datos automáticos de drops, spawn o animaciones. Introduce valores medidos en tu mapa.'));}
-function aiRank(p,c){const o=aiOpts(c),min=aiNum(c.minLv,30,1,200),sort=['exp','net','kills'].includes(c.sort)?c.sort:'exp';return allMobs().filter(m=>isNormalSpawn(m)&&m.level>=min).map(m=>({m,...aiFarm({...p,elemOverride:'auto'},m,o)})).filter(x=>x.kills!==null).sort((a,b)=>b[sort]-a[sort]||a.m.name.localeCompare(b.m.name));}
+/* 6.9: single-entry rank cache; sort changes never repeat combat trials. */
+let perf69RankCache=null;
+function aiRank(p,c){const o=aiOpts(c),min=aiNum(c.minLv,30,1,200),sort=['exp','net','kills'].includes(c.sort)?c.sort:'exp',mobs=allMobs().filter(m=>isNormalSpawn(m)&&m.level>=min),q={...p,elemOverride:'auto'},key=JSON.stringify([q,o,mobs]);
+ if(perf69RankCache?.key!==key)perf69RankCache={key,rows:mobs.map(m=>({m,...aiFarm(q,m,o)})).filter(x=>x.kills!==null)};
+ return perf69RankCache.rows.slice().sort((a,b)=>b[sort]-a[sort]||a.m.name.localeCompare(b.m.name));
+}
 
 /* 4.6 Progression Planner: user-supplied EXP milestones; fixed gear and skills. */
 function pp46Parse(raw,start){
@@ -1004,7 +1009,7 @@ function wAct(key){const w=wState(),c=wCfg(),date=new Date().toISOString().slice
  if(key==='clear-items')w.items=w.items.filter(x=>!(x.profile===state.current&&x.job===p.job));
  if(key==='session'){if(wN(c.minutes)<=0)return wNotice(wL('Minutes must be positive.','Minutos debe ser positivo.'));w.sessions.push({date,profile:state.current,map:c.sessionMap,minutes:wN(c.minutes),kills:wN(c.kills),exp:wN(c.exp),earned:wN(c.earned),spent:wN(c.spent)});}
  if(key==='price'){if(!c.marketItem.trim()||wN(c.marketPrice)<=0)return wNotice(wL('Enter item and positive price.','Introduce objeto y precio positivo.'));w.prices.push({date,world:c.marketWorld,item:c.marketItem.trim(),price:wN(c.marketPrice)});}
- if(key==='export-sessions')saveAs('arcane-sessions.csv',csv([['date','map','minutes','kills','exp','earned','spent'],...w.sessions.map(x=>[x.date,x.map,x.minutes,x.kills,x.exp,x.earned,x.spent])]),'text/csv;charset=utf-8');
+ if(key==='export-sessions')saveAs('arcane-sessions.csv',csv([['date','map','minutes','kills','exp','earned','spent','profile'],...w.sessions.map(x=>[x.date,x.map,x.minutes,x.kills,x.exp,x.earned,x.spent,x.profile||''])]),'text/csv;charset=utf-8');
  if(key==='export-build')saveAs('arcane-build.json',wSharePayload(p),'application/json');
  if(key==='import-build'){try{const q=wImportBuild(c.shareInput),id='build-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);state.profiles[id]=q;state.current=id;w.shareInput='';state.tab='sim';if(typeof history!=='undefined'&&typeof location!=='undefined'&&location.hash.startsWith('#build='))history.replaceState(null,'',location.pathname+location.search);}catch(e){return wNotice(e.message);}}
  if(key==='speed'||key==='use-speed'){const casts=wI(c.speedCasts),seconds=wN(c.speedSeconds),sec=casts>0?seconds/casts:0;if(sec<.05||sec>60)return wNotice(wL('Enter a valid timing (0.05–60 seconds/cast).','Introduce un tiempo válido (0.05–60 segundos/ataque).'));if(key==='speed')w.speeds.push({date,skill:SKILLS[p.skill].name,casts,seconds});else{aiConfig();state.intel.sec=String(sec);state.tab='farm';}}
@@ -1639,7 +1644,7 @@ document.addEventListener('click',e=>{const save=e.target.closest('[data-pa63-sa
 const r70L=(en,es)=>wL(en,es);
 const r70Number=(v,max=1e12)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=max?v:null;
 function r70Goal(exp,mesos,expH,netH){
- const hours=(goal,rate)=>goal===0?0:Number.isFinite(rate)&&rate>0?goal/rate:null;
+ const hours=(goal,rate)=>goal===0?0:Number.isFinite(rate)&&rate>0&&Number.isFinite(goal/rate)?goal/rate:null;
  if(r70Number(exp)===null||r70Number(mesos)===null)return null;
  const e=hours(exp,expH),m=hours(mesos,netH);
  return {expHours:e,mesosHours:m,hours:e===null||m===null?null:Math.max(e,m)};
@@ -1653,7 +1658,7 @@ function fp64Plan(history,modelRows,exp,mesos,available){
 function bo65Optimize(p,m,draft,ap,sp){
  if(!Object.hasOwn(JOBS,p.job)||!Object.hasOwn(SKILLS,p.skill)||!Number.isInteger(ap)||ap<0||ap>100||!Number.isInteger(sp)||sp<0||sp>30)return null;
  const base=compute(p,m).avgEffective,gear={...p};
- for(const [k] of activeGearFields(p)){if(draft&&Object.hasOwn(draft,k)&&r70Number(draft[k],1e6)!==null)gear[k]=draft[k];}
+ for(const [k] of activeGearFields(p)){if(draft&&Object.hasOwn(draft,k)){if(r70Number(draft[k],1e6)===null)return null;gear[k]=draft[k];}}
  const [main,sec]=STATS[p.job],minSec=Math.max(4,Number(gear.secondaryReq)||4),rows=[];
  const maxSP=Math.max(0,Math.min(sp,SKILLS[p.skill].max-p.skillLevel));
  for(let k=0;k<=maxSP;k++){
@@ -1680,9 +1685,9 @@ function co66Shortlist(rows,ids,p,m){
 }
 function bi67Scenario(v){
  const limits={hp:1e12,dps:1e12,uptime:100,downtime:86400,playerHP:1e9,hit:1e9,interval:3600,heal:1e9,potions:1e9};
- if(Object.entries(limits).some(([k,max])=>r70Number(v[k],max)===null)||v.hp<=0||v.interval<=0||v.playerHP<=0)return null;
- const effective=v.dps*v.uptime/100,time=effective>0?v.hp/effective+v.downtime:null;
- const hits=time===null?null:Math.floor(time/v.interval),incoming=hits===null?null:hits*v.hit;
+ if(Object.entries(limits).some(([k,max])=>r70Number(v[k],max)===null)||v.hp<=0||v.interval<=0||v.playerHP<=0||!Number.isInteger(v.potions))return null;
+ const effective=v.dps*v.uptime/100,estimate=effective>0?v.hp/effective+v.downtime:null,time=Number.isFinite(estimate)&&estimate<=Number.MAX_SAFE_INTEGER?estimate:null;
+ const hitEstimate=time===null?null:Math.floor(time/v.interval),hits=Number.isSafeInteger(hitEstimate)?hitEstimate:null,incoming=hits===null?null:hits*v.hit;
  const required=incoming===null?null:incoming<v.playerHP?0:v.heal>0?Math.floor((incoming-v.playerHP)/v.heal)+1:null;
  return {effective,time,hits,incoming,required,oneHit:v.hit>=v.playerHP,stockOK:required===null?null:v.potions>=required};
 }
@@ -1744,7 +1749,14 @@ function r70Run(key){
  o.innerHTML=html||unavailable();o.focus?.();
 }
 document.addEventListener('click',e=>{const el=e.target.closest('[data-r70-run]');if(el)r70Run(el.dataset.r70Run);});
-document.addEventListener('input',e=>{if(!e.target.id?.startsWith('r70-'))return;const panel=e.target.closest('.r70-panel'),out=panel?.querySelector('.r70-output');if(out?.innerHTML)out.innerHTML='';});
+function r70Invalidate(e){
+ const el=e.target,id=el.id||'';
+ if(id.startsWith('r70-')){const out=el.closest('.r70-panel')?.querySelector('.r70-output');if(out?.innerHTML)out.innerHTML='';}
+ if(el.dataset?.gearKey||id==='gearPrice'){const out=$('r70-out-build');if(out?.innerHTML)out.innerHTML='';}
+ if(el.dataset?.fi59Key||el.dataset?.aiKey){const out=$('r70-out-farm');if(out?.innerHTML)out.innerHTML='';}
+}
+document.addEventListener('input',r70Invalidate);
+document.addEventListener('change',r70Invalidate);
 
 if(typeof navigator!=='undefined'&&navigator.serviceWorker&&typeof location!=='undefined'&&location.protocol==='https:'){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 wInitShare();
