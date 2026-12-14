@@ -186,3 +186,11 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .ck62-source small{display:block;margin-top:4px}
 .ck62-source p{margin:6px 0 0}
 @media(max-width:480px){.ck62-knowledge .ux50-heading{flex-wrap:wrap}.ck62-group summary{flex-direction:column;align-items:flex-start}.ck62-group summary span:last-child{text-align:left}}
+
+/* 6.9 responsive planning panels */
+.r70-panel,.r70-output{min-width:0;max-width:100%}
+.r70-panel .intel-fields{margin-block:12px}
+.r70-output:not(:empty){margin-top:14px}
+.r70-output:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:6px}
+.r70-output .tablebox{max-width:100%;overflow-x:auto}
+.r70-panel .field input,.r70-panel .field select{min-width:0;width:100%;max-width:100%}
