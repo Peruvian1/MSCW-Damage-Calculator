@@ -42,6 +42,7 @@ jobs:
           node scripts/test-equipment52.mjs
           node scripts/test-scroll53.mjs
           node scripts/test-community54.mjs
+          node scripts/test-performance55.mjs
           node scripts/check-patch-source.mjs --test
   source-watch:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
