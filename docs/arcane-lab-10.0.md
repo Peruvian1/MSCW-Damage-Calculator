@@ -13,3 +13,5 @@ Consolidated 9.1–9.9 work into one release:
 - 10.0: integrated release, regression suite, cache version.
 
 No new paid service, backend, Supabase schema or game automation. Tesseract remains local with its existing CDN/model dependency. OCR engine confidence is not field accuracy. Deep mode can take longer and conflicting reads are withheld. Original game screenshots at native resolution have not been validated; synthetic engine self-test is not an in-game accuracy benchmark. Diagnostic export includes OCR text, not image bytes; review before sharing. Manual-only import measures nothing automatically. Undo exists only for the last import in this browser session.
+
+Browser CI now installs pinned Tesseract.js 5.1.1 and English traineddata 1.0.0 and exercises the synthetic self-test with actual WASM, in addition to mocked integration cases. The npm assets are CI-only, not new production infrastructure. A native Tesseract 5.5.0 synthetic image test also returned all three expected values during development.
