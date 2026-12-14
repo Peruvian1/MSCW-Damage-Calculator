@@ -194,3 +194,12 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .r70-output:focus-visible{outline:2px solid var(--purple);outline-offset:3px;border-radius:6px}
 .r70-output .tablebox{max-width:100%;overflow-x:auto}
 .r70-panel .field input,.r70-panel .field select{min-width:0;width:100%;max-width:100%}
+
+/* Keep nested gear grids within their viewport, including long result labels. */
+.gear-page{grid-template-columns:minmax(0,1fr)}
+.gear-page>* ,.gear-layout>* ,.gear-kpis>* ,.gear-edit-row>*{min-width:0}
+.gear-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gear-kpi strong,.gear-kpi small,.gear-edit-row label,.gear-current{overflow-wrap:anywhere}
+.gear-page .tablebox,.gear-layout .tablebox{max-width:100%;overflow-x:auto}
+@media(max-width:980px){.gear-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.gear-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.gear-page .lead-row,.gear-page .panel-heading{flex-wrap:wrap}.gear-page .lead-row>*{min-width:0;max-width:100%}.gear-page .button{white-space:normal}.gear-page .gear-edit-row,.gear-page .gear-edit-heading{grid-template-columns:minmax(0,1fr) minmax(0,57px) minmax(0,86px)}.r70-panel .intel-fields{grid-template-columns:minmax(0,1fr)}}
