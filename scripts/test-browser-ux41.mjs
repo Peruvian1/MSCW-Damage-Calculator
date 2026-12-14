@@ -85,6 +85,27 @@ try{
  await page.locator('[data-pp46="calc"]').click();
  check(await page.getByText('Estimated hours',{exact:true}).count()===1,'progression calculates milestone');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile progression no overflow');
+
+ await page.locator('#ux-menu-toggle').click();
+ const buildGroup=page.locator('#nav details[data-ux-group="build"]');
+ await buildGroup.evaluate(e=>e.open=true);
+ await page.locator('#nav [data-tab="inventory"]').click();
+ check(await page.locator('.vd61-slot').count()===12,'6.1 twelve slot board');
+ await page.locator('[data-vd61-edit="Gloves"]').click();
+ check(await page.locator('#world-slot').inputValue()==='Gloves','6.1 edit selected slot');
+ await page.locator('#world-equipName').fill('Test gloves');
+ await page.locator('#world-equipStat').selectOption('glovesM');
+ await page.locator('#world-equipDelta').fill('6');
+ await page.locator('#world-equipCost').fill('50000');
+ await page.locator('[data-world-action="item"]').click();
+ check(await page.locator('[data-vd61-toggle="Gloves"]').isChecked(),'6.1 included proposal');
+ await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
+ check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
+ await page.locator('[data-vd61-reset]').click();
+ check(await page.locator('[data-vd61-toggle="Gloves"]').isChecked(),'6.1 reset selection');
+ check(await page.evaluate(()=>{const e=document.querySelector('.vd61-designer');return e.scrollWidth<=e.clientWidth+2}),'6.1 mobile designer no overflow');
+ await page.locator('[data-vd61-copy]').click();
+ check(await page.locator('#gear-glovesM').inputValue()==='12','6.1 selected proposal copied to draft');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

@@ -150,3 +150,24 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .in60-tile p{margin:0 0 12px;overflow-wrap:anywhere;line-height:1.5;flex:1}
 .in60-tile .button{max-width:100%;white-space:normal;text-align:left}
 @media(max-width:680px){.in60-center .in60-grid{grid-template-columns:minmax(0,1fr)}.in60-center .ux50-heading{flex-wrap:wrap}}
+
+
+/* 6.1 Visual Build Designer */
+.vd61-designer,.vd61-layout>*{min-width:0}
+.vd61-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.vd61-board{padding:12px;border:1px solid var(--line,rgba(148,163,184,.25));border-radius:14px;background:rgba(128,112,190,.05)}
+.vd61-avatar{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:8px 0 16px;overflow-wrap:anywhere}
+.vd61-avatar .vi-icon{width:60px;height:60px}
+.vd61-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vd61-slot{min-width:0;border:1px solid var(--line,rgba(148,163,184,.25));border-radius:10px;background:rgba(148,163,184,.055);display:flex;flex-direction:column}
+.vd61-on{border-color:#9b87e3;background:rgba(139,92,246,.12)}
+.vd61-edit{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;min-height:105px;padding:8px 4px;border:0;background:none;color:inherit;text-align:center;cursor:pointer;overflow-wrap:anywhere}
+.vd61-edit strong{font-size:.82rem}.vd61-edit small{font-size:.73rem;line-height:1.3;overflow-wrap:anywhere}
+.vd61-glyph{font-size:24px;color:#a994eb;line-height:1.2}
+.vd61-check{display:flex;align-items:center;justify-content:center;gap:4px;font-size:.78rem;padding:4px;cursor:pointer}
+.vd61-preview .gear-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vd61-preview .gear-kpi strong{overflow-wrap:anywhere}
+.vd61-preview .tablebox{max-width:100%;overflow-x:auto}
+.vd61-designer .button{white-space:normal}
+@media(max-width:850px){.vd61-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.vd61-board{padding:8px}.vd61-slots{gap:5px}.vd61-edit{min-height:100px}.vd61-designer .ux50-heading{flex-wrap:wrap}}
