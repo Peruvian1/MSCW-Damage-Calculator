@@ -123,6 +123,9 @@ jobs:
       - name: test-scanner81
         timeout-minutes: 2
         run: node scripts/test-scanner81.mjs
+      - name: test-vision90
+        timeout-minutes: 2
+        run: node scripts/test-vision90.mjs
       - name: check-patch-source --test
         timeout-minutes: 2
         run: node scripts/check-patch-source.mjs --test

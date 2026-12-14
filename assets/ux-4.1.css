@@ -223,3 +223,18 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .a80-panel .tablebox{max-width:100%;overflow-x:auto}
 @media(max-width:760px){.a80-launch{grid-template-columns:repeat(2,minmax(0,1fr))}.a80-panel .intel-fields{grid-template-columns:minmax(0,1fr)}.a80-onboard .ux50-heading{flex-wrap:wrap}}
 @media(max-width:360px){.a80-launch{grid-template-columns:minmax(0,1fr)}}
+
+/* 9.0 Arcane Vision */
+.av-workspace,.av-workspace .dash-panel,.av-workspace .a80-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.av-workspace{display:grid;gap:14px;margin-top:20px}
+.av-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:10px 0}
+.av-grid .field{min-width:0}
+.av-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.av-video-wrap{position:relative;background:#0b1320;border:1px solid #38475e;border-radius:10px;overflow:hidden;max-width:100%;width:min(100%,960px);line-height:0}
+.av-video{display:block;width:100%;height:auto;min-height:1px;aspect-ratio:auto;background:#080f1a;touch-action:none;cursor:crosshair}
+.av-region{position:absolute;pointer-events:none;border:2px solid #7de1d0;box-shadow:0 0 0 9999px #07101c55;box-sizing:border-box}
+.av-frame-preview{display:block;max-width:100%;max-height:260px;object-fit:contain;border:1px solid #38475e;border-radius:8px;margin:8px 0}
+.av-frame-preview[hidden],.av-region[hidden]{display:none}
+.av-workspace textarea{width:100%;max-width:100%;box-sizing:border-box;resize:vertical}
+.av-workspace .gear-kpis{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+@media(max-width:760px){.av-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.av-workspace .button{max-width:100%;white-space:normal}.av-workspace .tablebox{overflow-x:auto}}

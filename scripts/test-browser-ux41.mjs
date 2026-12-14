@@ -172,6 +172,42 @@ try{
  check(await page.locator('#scanMessage').innerText().then(t=>t.includes('No required values detected')),'8.1 empty OCR explicit error');
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no import of empty OCR');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'8.1 mobile scanner no overflow');
+
+ // 9.0 capture permission path uses a synthetic canvas stream, never the actual game.
+ await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
+ await page.locator('[data-action="clearScreens"]').click();
+ await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');ctx.fillStyle='#151515';ctx.fillRect(0,0,640,360);ctx.fillStyle='#fff';ctx.font='24px sans-serif';ctx.fillText('2400',60,60);window.__visionCanvas=canvas;window.__visionStream=canvas.captureStream(5);window.__visionPaint=setInterval(()=>{ctx.fillStyle='#151515';ctx.fillRect(0,0,640,360);ctx.fillStyle='#fff';ctx.fillText('2400',60,60);},200);Object.defineProperty(navigator.mediaDevices,'getDisplayMedia',{configurable:true,value:async()=>window.__visionStream});});
+ await page.locator('[data-av-action="start"]').click();
+ await page.waitForFunction(()=>document.querySelector('#av-video').videoWidth===640);
+ await page.locator('#a80-av-crop-w').fill('50');
+ await page.locator('#a80-av-crop-h').fill('50');
+ await page.locator('[data-av-action="capture"]').click();
+ await page.waitForFunction(()=>document.querySelector('#scanReadyCount')?.textContent.includes('1/3'));
+ check(await page.locator('#a80-av-crop-w').inputValue()==='50','9.0 preserves crop through scanner update');
+ await page.waitForFunction(()=>document.querySelector('#av-video').videoWidth===640);
+ await page.locator('#a80-av-capture-slot').selectOption('damage');
+ await page.locator('[data-av-action="capture"]').click();
+ await page.locator('#av-frame-preview').waitFor({state:'visible'});
+ await page.evaluate(()=>{window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:'2400\n2500\n0'}}),terminate:async()=>{}})};});
+ await page.locator('[data-av-action="read-frame"]').click();
+ await page.waitForFunction(()=>document.querySelector('#av-raw')?.value.includes('2500'));
+ await page.locator('[data-av-action="damage-copy"]').click();
+ check(await page.locator('#av-damage-log').inputValue()==='2400\n2500\n0','9.0 reviewed frame transfer');
+ await page.locator('#av-damage-reviewed').check();
+ await page.locator('[data-av-action="damage-analyze"]').click();
+ check(await page.locator('#a80-out-vision-damage .gear-kpi').count()===4,'9.0 observed/model comparison');
+ await page.locator('#a80-av-item-name').fill('Cromi test');
+ await page.locator('#a80-av-item-ma').fill('95');
+ await page.locator('[data-av-action="item-compare"]').click();
+ check(await page.locator('#a80-out-vision-items .gear-kpi').count()===4,'9.0 item comparison');
+ await page.locator('[data-av-action="item-save"]').click();
+ check(await page.locator('.av-workspace').innerText().then(t=>t.includes('Cromi test')),'9.0 descriptive inventory persisted');
+ await page.locator('[data-av-action="history-save"]').click();
+ check(await page.locator('#a80-out-vision-history').innerText().then(t=>t.includes('Snapshot saved')),'9.0 snapshot');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'9.0 mobile vision no overflow');
+ await page.locator('#ux-menu-toggle').click();
+ await page.locator('#nav [data-tab="home"]').click();
+ check(await page.evaluate(()=>{clearInterval(window.__visionPaint);return window.__visionStream.getTracks().every(t=>t.readyState==='ended');}),'9.0 stop capture on navigation');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
