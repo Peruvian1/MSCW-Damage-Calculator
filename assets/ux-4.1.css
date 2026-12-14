@@ -238,3 +238,22 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .av-workspace textarea{width:100%;max-width:100%;box-sizing:border-box;resize:vertical}
 .av-workspace .gear-kpis{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
 @media(max-width:760px){.av-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.av-workspace .button{max-width:100%;white-space:normal}.av-workspace .tablebox{overflow-x:auto}}
+
+/* 10.0 scanner recovery lab */
+.s10-workbench,.s10-details,.s10-diag{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.s10-workbench{border-color:#7565b7}
+.s10-details{margin:12px 0;padding:12px;border:1px solid #34465e;border-radius:10px}
+.s10-details summary{font-weight:650;cursor:pointer;margin-bottom:8px}
+.s10-diag{border-top:1px solid #34465e;padding:8px 0}
+.s10-crop-preview{position:relative;display:table;max-width:100%;margin:8px 0;line-height:0;background:#0a111e}
+.s10-crop-preview img{display:block;max-width:100%;width:auto;height:auto;max-height:480px;object-fit:contain;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+.s10-crop-preview img[hidden],#s10-crop-outline[hidden]{display:none}
+#s10-crop-outline{position:absolute;border:2px solid #7de1d0;pointer-events:none;box-sizing:border-box}
+.s10-workbench .av-grid input,.s10-workbench select{min-width:0;max-width:100%;box-sizing:border-box}
+.s10-workbench .av-grid input{width:100%}
+.s10-workbench .av-buttons{align-items:center}
+.s10-workbench .av-buttons .button{white-space:normal}
+.s10-workbench .tablebox,#s10-import-preview .tablebox{max-width:100%;overflow-x:auto}
+.s10-workbench input[type=checkbox]{width:auto}
+.s10-details:focus-within{border-color:#a78bfa}
+@media(max-width:760px){.s10-workbench .av-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.s10-details{padding:8px}}

@@ -5,7 +5,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { resolve, extname, sep } from 'node:path';
 const root=resolve('.');
 const server=createServer(async(req,res)=>{
- try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/,'')||'index.html',path=resolve(root,name);if(!path.startsWith(root+sep))throw Error('invalid path');const body=await readFile(path);res.writeHead(200,{'content-type':({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json'})[extname(path)]||'application/octet-stream'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
+ try{const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname).replace(/^\/+/,'')||'index.html',path=resolve(root,name);if(!path.startsWith(root+sep))throw Error('invalid path');const body=await readFile(path);res.writeHead(200,{'content-type':({'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.webmanifest':'application/manifest+json','.wasm':'application/wasm'})[extname(path)]||'application/octet-stream'});res.end(body);}catch{res.writeHead(404);res.end('Not found');}
 });
 await new Promise((resolve)=>server.listen(0,'127.0.0.1',resolve));
 const base='http://127.0.0.1:'+server.address().port+'/';
@@ -173,6 +173,36 @@ try{
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no import of empty OCR');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'8.1 mobile scanner no overflow');
 
+
+ // 10.0 recovery controls use deterministic OCR fixtures, independent of CDN availability.
+ await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
+ await page.locator('[data-scan-field="int"]').fill('450');
+ await page.evaluate(()=>{window.__retryPasses=0;window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>{window.__retryPasses++;return {data:{text:'LEVEL 87 STR 4 DEX 4 INT 451 LUK 42',confidence:85}};},terminate:async()=>{}})};});
+ await page.locator('#s10-mode').selectOption('deep');
+ await page.locator('[data-s10-retry="stat"]').click();
+ await page.waitForFunction(()=>window.__retryPasses===4&&!document.querySelector('[data-action="readScreens"]').disabled);
+ check(await page.locator('[data-scan-field="int"]').inputValue()==='450','10.0 manual value preserved across deep retry');
+ check(await page.locator('#s10-diagnostics').innerText().then(t=>t.includes('Light text')&&t.includes('85')),'10.0 diagnostics display per-pass data');
+ await page.locator('#scanRaw-weapon').fill('Magic Attack: +95 (83+12)');
+ await page.locator('[data-s10-parse="weapon"]').click();
+ check(await page.locator('[data-scan-field="weaponMagic"]').inputValue()==='95','10.0 edited text recovery');
+ await page.locator('[data-scan-field="gloveMagic"]').fill('14');
+ await page.locator('#scan-confirm').check();
+ check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 reviewed recovered fields');
+ await page.locator('[data-action="clearScreens"]').click();
+ await page.locator('#s10-manual').check();
+ for(const [k,v] of Object.entries({level:'87',str:'4',dex:'4',int:'450',luk:'42',weaponMagic:'95',gloveMagic:'14'}))await page.locator('[data-scan-field="'+k+'"]').fill(v);
+ await page.locator('#scan-confirm').check();
+ check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 explicit manual import without images');
+ await page.locator('details:has(#s10-import-preview) > summary').click();
+ check(await page.locator('#s10-import-preview').isVisible(),'10.0 preview opened');
+ check(await page.locator('#s10-import-preview tbody tr').filter({has:page.locator('td').getByText('INT',{exact:true})}).locator('td').last().innerText()==='450','10.0 before/after preview');
+ await page.locator('#s10-manual').uncheck();
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'10.0 disabling manual mode restores screenshot gate');
+ await page.locator('[data-action="clearScreens"]').click();
+ await page.locator('#s10-mode').selectOption('standard');
+ // Reload one test image so the existing 9.0 readiness wait remains valid.
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'stat.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  // 9.0 capture permission path uses a synthetic canvas stream, never the actual game.
  await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
  await page.locator('[data-action="clearScreens"]').click();
@@ -208,6 +238,18 @@ try{
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
  check(await page.evaluate(()=>{clearInterval(window.__visionPaint);return window.__visionStream.getTracks().every(t=>t.readyState==='ended');}),'9.0 stop capture on navigation');
+
+ // Real browser OCR regression, local pinned npm assets (no CDN or game capture).
+ await page.locator('#ux-menu-toggle').click();
+ await page.locator('#nav details[data-ux-group="build"]').evaluate(e=>e.open=true);
+ await page.locator('#nav [data-tab="scan"]').click();
+ await page.evaluate(()=>{delete window.Tesseract;});
+ await page.addScriptTag({url:base+'node_modules/tesseract.js/dist/tesseract.min.js'});
+ await page.evaluate(base=>{const real=window.Tesseract;window.Tesseract={...real,createWorker:(lang,oem,opts={})=>real.createWorker(lang,oem,{...opts,workerPath:base+'node_modules/tesseract.js/dist/worker.min.js',corePath:base+'node_modules/tesseract.js-core',langPath:base+'node_modules/@tesseract.js-data/eng/4.0.0_best_int',workerBlobURL:false,cacheMethod:'none'})};},base);
+ await page.locator('[data-s10-action="selftest"]').click();
+ await page.waitForFunction(()=>{const e=document.querySelector('#s10-result');return e?.getAttribute('data-tone')==='review'||e?.getAttribute('data-tone')==='error';},{},{timeout:100000});
+ const selftest=await page.locator('#s10-result').innerText();
+ check(selftest.includes('3/3 synthetic fields'),'10.0 real Tesseract browser OCR self-test: '+selftest);
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

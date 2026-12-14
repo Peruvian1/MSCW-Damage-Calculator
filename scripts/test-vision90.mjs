@@ -15,4 +15,4 @@ const start={profile:'p',map:'Red Drake',at:1000,level:68,exp:1000,mesos:5000},e
 const item=a.avItem(p,'Weapon','Cromi',null,95);const before=JSON.stringify(p);assert.ok(a.avCompare(p,m,item).damage>0);assert.equal(JSON.stringify(p),before);assert.equal(a.avCompare(p,m,a.avItem(p,'Hat','Hat',0,3)),null);assert.equal(a.avItem(p,'Gloves','Gloves',null,null),null);
 assert.ok(a.avSnapshot(p,m,'p',1000).build);assert.ok(a.avMiniText(p,m).includes(p.name));
 for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='scan';a.render();assert.ok(a.avWorkspace().includes('av-video'));}
-assert.ok(html.includes('9.0.0 Beta'));console.log('Arcane Vision 9.0 local regression checks passed');
+assert.ok(/(?:9\.0|10\.0)\.0 Beta/.test(html));console.log('Arcane Vision 9.0 local regression checks passed');
