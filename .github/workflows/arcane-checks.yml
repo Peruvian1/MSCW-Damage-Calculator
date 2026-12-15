@@ -144,6 +144,9 @@ jobs:
       - name: test-character125
         timeout-minutes: 2
         run: node scripts/test-character125.mjs
+      - name: test-progression126
+        timeout-minutes: 2
+        run: node scripts/test-progression126.mjs
       - name: check-patch-source --test
         timeout-minutes: 2
         run: node scripts/check-patch-source.mjs --test
