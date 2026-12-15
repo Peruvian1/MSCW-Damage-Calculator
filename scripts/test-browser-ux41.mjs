@@ -170,13 +170,23 @@ try{
  await page.locator('#gear-glovesM').fill('13');
  check(await page.locator('#r70-out-build').innerHTML()==='','7.0 gear edit clears stale analysis');
  check(await page.locator('.g120-gear-impact .g107-track').count()===2,'12.0 effective gear comparison');
- check(await page.locator('.g120-chances > div').count()===3,'12.0 cast probability changes');
+ check(await page.locator('.g120-gear-impact .g120-chances > div').count()===3,'12.0 cast probability changes');
  const savedGearBefore=await page.evaluate(()=>JSON.stringify(prof()));
  await page.locator('#g120-comparison-name').fill('Gloves test');
  await page.locator('[data-g120="comparison-save"]').click();
  check(await page.locator('#g120-comparison-status').innerText()==='Comparison saved.','12.0 comparison saved');
  check(await page.locator('.g120-saved-row').innerText().then(t=>t.includes('Gloves test')),'12.0 saved comparison visible');
  check(await page.evaluate(()=>JSON.stringify(prof()))===savedGearBefore,'12.0 saving comparison does not apply gear');
+ await page.locator('[data-action="resetGearUpgrade"]').click();
+ const gearExperiment=await page.locator('[data-g123-step="5"]').first().getAttribute('data-g123-key');
+ const baseline=await page.evaluate(k=>Number(prof()[k]),gearExperiment);
+ await page.locator('[data-g123-key="'+gearExperiment+'"][data-g123-step="5"]').click();
+ check(Number(await page.locator('#gear-'+gearExperiment).inputValue())===baseline+5,'12.3 one-attribute draft updated');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===savedGearBefore,'12.3 experiment never applies saved build');
+ check(await page.locator('#gearPrice').inputValue()==='','12.3 experiment has no assumed price');
+ check(await page.locator('#g123-status').innerText().then(x=>x.includes('Draft updated')),'12.3 draft status visible');
+ await page.locator('[data-action="resetGearUpgrade"]').click();
+
 
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  await page.locator('#ux-menu-toggle').click();

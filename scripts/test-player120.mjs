@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
 const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
-const a=new Function(setup+js+'\nreturn {g122Activity,g122Dashboard,g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
+const a=new Function(setup+js+'\nreturn {g123Scenario,g123Rank,g123Panel,g122Activity,g122Dashboard,g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
 const today='2026-12-14',goal=a.g120Goal('p','net',1000,'2026-12-10',today);
 assert.ok(goal);assert.equal(a.g120Goal('p','net',0,today,today),null);assert.equal(a.g120Goal('p','net',1000,'2026-02-30',today),null);assert.equal(a.g120Goal('p','net',1000,'2026-12-15',today),null);assert.equal(a.g120Goal('p','minutes',1000001,today,today),null);assert.equal(a.g120Goal('p','exp','',today,today),null);
 const rows=[{profile:'p',date:'2026-12-10',minutes:30,earned:800,spent:300,exp:1200},{profile:'p',date:'2026-12-14',minutes:60,earned:500,spent:100,exp:1800},{profile:'other',date:today,minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-09',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-15',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:today,minutes:-1,earned:999999,spent:0,exp:999999}];
@@ -33,3 +33,12 @@ assert.equal(a.g122Activity([], 'p',now),null);
 assert.equal(a.g122Activity([{profile:'p',date:'2026-12-14',minutes:60,exp:0,earned:0,spent:100}], 'p',now).netHour,-100);
 assert.ok(a.g122Dashboard(a.prof(),a.target(),a.compute(a.prof(),a.target())).includes('g122-dashboard'));
 console.log('12.2 dashboard activity regression passed');
+
+for(const job of Object.keys(a.JOBS)){
+ const p=a.baseProfile(job,'Gear experiments'),m=a.findMob('Red Drake'),before=JSON.stringify(p),rank=a.g123Rank(p,m);
+ assert.ok(rank.length>0,job);assert.ok(rank.every((x,i)=>!i||rank[i-1].delta>=x.delta));
+ for(const [k] of a.activeGearFields(p)){const x=a.g123Scenario(p,m,k,5);assert.ok(x,job+' '+k);assert.equal(x.next,a.compute({...p,[k]:Number(p[k])+5},m).avgEffective);assert.equal(x.to,x.from+5);}
+ assert.equal(a.g123Scenario(p,m,'unknown',5),null);assert.equal(a.g123Scenario(p,m,rank[0].key,-5),null);assert.equal(JSON.stringify(p),before);
+ assert.ok(a.g123Panel(p,m).includes('data-g123-step="5"'));
+}
+console.log('12.3 quick gear experiments regression passed');
