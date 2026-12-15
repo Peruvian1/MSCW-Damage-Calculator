@@ -240,9 +240,16 @@ try{
  await page.locator('#scan-confirm').check();
  check(await page.locator('[data-action="applyScreens"]').isEnabled(),'8.1 reviewed result may apply');
  // Standard mode automatically escalates only an incomplete slot, keeping evidence review mandatory.
+ // Use a non-uniform fixture: the earlier small white image can legitimately trigger
+ // the nearly-blank guard. Keep that guard in production.
+ await page.waitForFunction(()=>!scanBusy);
+ const adaptivePng=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=320;c.height=160;const g=c.getContext('2d');g.fillStyle='#252b39';g.fillRect(0,0,320,160);g.fillStyle='#e2e6ee';g.fillRect(16,16,288,128);g.fillStyle='#252b39';g.font='20px Arial';g.fillText('LEVEL 87 STR 4',26,48);g.fillText('DEX 4 INT 450 LUK 42',26,88);return c.toDataURL('image/png').split(',')[1];});
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'adaptive-stat.png',mimeType:'image/png',buffer:Buffer.from(adaptivePng,'base64')});
+ const quality=await page.evaluate(async()=>{const {quality}=await s10Variants(scanFiles.stat,'stat','standard');return quality;});
+ check(!quality.blank&&!quality.dark&&!quality.bright,'12.1 adaptive fixture is non-uniform: '+JSON.stringify(quality));
  await page.evaluate(()=>{window.__adaptiveCalls=0;window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:++window.__adaptiveCalls<=2?'LEVEL 87 STR 4 DEX 4 LUK 42':'INT 450',confidence:85}}),terminate:async()=>{}})};});
  await page.evaluate(()=>s10Read(['stat'],'standard'));
- check(await page.evaluate(()=>window.__adaptiveCalls===4),'12.1 incomplete slot escalates to four passes');
+ check(await page.evaluate(()=>window.__adaptiveCalls===4),'12.1 incomplete slot escalates to four passes: '+JSON.stringify(await page.evaluate(()=>({calls:window.__adaptiveCalls,diag:s10Diag.stat,message:scanMessage}))));
  check(await page.locator('[data-scan-field="int"]').inputValue()==='450','12.1 extra contrast reads recover missing INT');
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'12.1 adaptive reading requires review');
  await page.locator('#scan-confirm').check();
