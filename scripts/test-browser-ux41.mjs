@@ -177,6 +177,16 @@ try{
  check(await page.locator('#g120-comparison-status').innerText()==='Comparison saved.','12.0 comparison saved');
  check(await page.locator('.g120-saved-row').innerText().then(t=>t.includes('Gloves test')),'12.0 saved comparison visible');
  check(await page.evaluate(()=>JSON.stringify(prof()))===savedGearBefore,'12.0 saving comparison does not apply gear');
+ await page.locator('[data-action="resetGearUpgrade"]').click();
+ const gearExperiment=await page.locator('[data-g123-step="5"]').first().getAttribute('data-g123-key');
+ const baseline=await page.evaluate(k=>Number(prof()[k]),gearExperiment);
+ await page.locator('[data-g123-key="'+gearExperiment+'"][data-g123-step="5"]').click();
+ check(Number(await page.locator('#gear-'+gearExperiment).inputValue())===baseline+5,'12.3 one-attribute draft updated');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===savedGearBefore,'12.3 experiment never applies saved build');
+ check(await page.locator('#gearPrice').inputValue()==='','12.3 experiment has no assumed price');
+ check(await page.locator('#g123-status').innerText().then(x=>x.includes('Draft updated')),'12.3 draft status visible');
+ await page.locator('[data-action="resetGearUpgrade"]').click();
+
 
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  await page.locator('#ux-menu-toggle').click();
