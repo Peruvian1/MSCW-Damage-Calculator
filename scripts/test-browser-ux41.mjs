@@ -17,6 +17,10 @@ try{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
+ await page.locator('.g130-focus').waitFor();
+ check(await page.locator('.g130-list').count()===2,'13.0 two cast rankings');
+ check(!(await page.locator('#g130-extra').evaluate(e=>e.open)),'13.0 secondary tools collapsed');
+ await page.locator('#g130-extra > summary').click();
  await page.locator('.ux-home-hero').waitFor();
  check(await page.locator('.g105-routes .g105-route').count()===3,'10.5 three primary goals');
  // 10.6 search and character-specific shortcuts.
@@ -39,6 +43,7 @@ try{
  await page.locator('#nav [data-tab="home"]').click();
 
  check(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)),'10.5 advanced home closed by default');
+ if(!(await page.locator('#g130-extra').evaluate(e=>e.open)))await page.locator('#g130-extra > summary').click();
  const demoBefore=await page.evaluate(()=>JSON.stringify(state.profiles));
  await page.locator('[data-g105="demo"]').click();
  for(let i=0;i<3;i++)await page.locator('[data-g105="demo-next"]').click();

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
 const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
-const a=new Function(setup+js+'\nreturn {g124Rank,g124Panel,g123Scenario,g123Rank,g123Panel,g122Activity,g122Dashboard,g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
+const a=new Function(setup+js+'\nreturn {g130Rank,g130Focus,g124Rank,g124Panel,g123Scenario,g123Rank,g123Panel,g122Activity,g122Dashboard,g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
 const today='2026-12-14',goal=a.g120Goal('p','net',1000,'2026-12-10',today);
 assert.ok(goal);assert.equal(a.g120Goal('p','net',0,today,today),null);assert.equal(a.g120Goal('p','net',1000,'2026-02-30',today),null);assert.equal(a.g120Goal('p','net',1000,'2026-12-15',today),null);assert.equal(a.g120Goal('p','minutes',1000001,today,today),null);assert.equal(a.g120Goal('p','exp','',today,today),null);
 const rows=[{profile:'p',date:'2026-12-10',minutes:30,earned:800,spent:300,exp:1200},{profile:'p',date:'2026-12-14',minutes:60,earned:500,spent:100,exp:1800},{profile:'other',date:today,minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-09',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-15',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:today,minutes:-1,earned:999999,spent:0,exp:999999}];
@@ -16,7 +16,7 @@ for(const job of Object.keys(a.JOBS)){const p=a.baseProfile(job,'Test'),field=a.
 assert.ok(a.g120MissingHTML().includes('data-g120-field="int"'));
 a.scanValues.int='400';assert.ok(!a.g120MissingHTML().includes('data-g120-field="int"'));
 for(const lang of ['en','es']){a.state.lang=lang;for(const tab of ['home','scan','sim','gear','records']){a.state.tab=tab;a.render();}assert.ok(a.g120QuickNav().includes('aria-current="page"'));}
-assert.ok(html.includes('12.0.0 Beta'));console.log('12.0 player experience regression passed');
+assert.ok(html.includes('13.0.0 Beta'));console.log('12.0 player experience regression passed');
 
 const now=Date.parse('2026-12-14T12:00:00Z');
 const activity=a.g122Activity([
@@ -51,3 +51,6 @@ for(const job of Object.keys(a.JOBS)){
  assert.equal(JSON.stringify(p),before);assert.ok(a.g124Panel(p).includes('g124-budget'));
 }
 console.log('12.4 independent budget shortlist regression passed');
+
+const g130Rows=[{m:{name:'A',exp:100},casts:1,killChance:.8},{m:{name:'B',exp:90},casts:1,killChance:1},{m:{name:'C',exp:300},casts:2,killChance:.9}];
+assert.equal(a.g130Rank(g130Rows,1)[0].m.name,'B');assert.equal(a.g130Rank(g130Rows,2)[0].score,135);assert.equal(a.g130Rank(g130Rows,3).length,0);assert.equal(g130Rows[0].score,undefined);assert.ok(a.g130Focus(a.prof(),a.target(),a.compute(a.prof(),a.target())).includes('g130-ranks'));console.log('13.0 focused farming regression passed');
