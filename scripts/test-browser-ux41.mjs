@@ -18,6 +18,15 @@ try{
  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.ux-home-hero').waitFor();
+ check(await page.locator('.g105-routes .g105-route').count()===3,'10.5 three primary goals');
+ check(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)),'10.5 advanced home closed by default');
+ const demoBefore=await page.evaluate(()=>JSON.stringify(state.profiles));
+ await page.locator('[data-g105="demo"]').click();
+ for(let i=0;i<3;i++)await page.locator('[data-g105="demo-next"]').click();
+ check(await page.locator('#g105-demo').innerText().then(t=>t.includes('4/4')),'10.5 interactive walkthrough');
+ check(await page.evaluate(()=>JSON.stringify(state.profiles))===demoBefore,'10.5 demo does not change profiles');
+ await page.locator('[data-g105="demo-close"]').click();
+ await page.locator('#g105-home-advanced > summary').click();
  check(await page.locator('.ux-task-grid .ux-task').count()===4,'four primary tasks');
  check(await page.locator('.ux50-tools .ux-task').count()===4,'four 5.0 workflow shortcuts');
  check(await page.locator('.ux50-metrics strong').count()===3,'context metrics');
@@ -150,6 +159,9 @@ try{
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav details[data-ux-group="build"]').evaluate(e=>e.open=true);
  await page.locator('#nav [data-tab="scan"]').click();
+ check(await page.locator('#g105-guide-content').innerText().then(t=>t.includes('0/3 images')),'10.5 initial scanner guidance');
+ check(!(await page.locator('#g105-advanced').evaluate(e=>e.open)),'10.5 advanced scanner closed by default');
+ check(await page.locator('#g105-review').isVisible(),'10.5 review always visible');
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no premature import');
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=120;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,120,80);ctx.fillStyle='#000';ctx.fillText('OCR test',10,30);return c.toDataURL('image/png').split(',')[1];});
  for(const slot of ['stat','weapon','gloves'])await page.locator('[data-scan-file="'+slot+'"]').setInputFiles({name:slot+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
@@ -175,6 +187,9 @@ try{
 
 
  // 10.0 recovery controls use deterministic OCR fixtures, independent of CDN availability.
+ check(await page.locator('#g105-guide-content').innerText().then(t=>t.includes('Retry Deep OCR')),'10.5 explicit recovery actions');
+ await page.locator('[data-g105="advanced"]').click();
+ check(await page.locator('#g105-advanced').evaluate(e=>e.open),'10.5 advanced tools revealed');
  await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
  await page.locator('[data-scan-field="int"]').fill('450');
  await page.evaluate(()=>{window.__retryPasses=0;window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>{window.__retryPasses++;return {data:{text:'LEVEL 87 STR 4 DEX 4 INT 451 LUK 42',confidence:85}};},terminate:async()=>{}})};});
@@ -190,7 +205,8 @@ try{
  await page.locator('#scan-confirm').check();
  check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 reviewed recovered fields');
  await page.locator('[data-action="clearScreens"]').click();
- await page.locator('#s10-manual').check();
+ await page.locator('.g105-guide > .av-buttons [data-g105="manual"]').click();
+ check(await page.locator('#s10-manual').isChecked(),'10.5 direct manual action');
  for(const [k,v] of Object.entries({level:'87',str:'4',dex:'4',int:'450',luk:'42',weaponMagic:'95',gloveMagic:'14'}))await page.locator('[data-scan-field="'+k+'"]').fill(v);
  await page.locator('#scan-confirm').check();
  check(await page.locator('[data-action="applyScreens"]').isEnabled(),'10.0 explicit manual import without images');
@@ -250,6 +266,19 @@ try{
  await page.waitForFunction(()=>{const e=document.querySelector('#s10-result');return e?.getAttribute('data-tone')==='review'||e?.getAttribute('data-tone')==='error';},{},{timeout:100000});
  const selftest=await page.locator('#s10-result').innerText();
  check(selftest.includes('3/3 synthetic fields'),'10.0 real Tesseract browser OCR self-test: '+selftest);
+ await page.waitForFunction(()=>!document.querySelector('[data-scan-field="int"]').disabled);
+ await page.locator('[data-action="clearScreens"]').click();
+ await page.locator('.g105-guide > .av-buttons [data-g105="manual"]').click();
+ for(const [k,v] of Object.entries({level:'87',str:'4',dex:'4',int:'450',luk:'42',weaponMagic:'95',gloveMagic:'14'}))await page.locator('[data-scan-field="'+k+'"]').fill(v);
+ await page.locator('#scan-confirm').check();
+ check(await page.locator('#g105-guide-content .g105-next [data-g105="apply"]').isVisible(),'10.5 guided import CTA');
+ await page.locator('#g105-guide-content .g105-next [data-g105="apply"]').click();
+ check(await page.locator('.g105-imported').isVisible(),'10.5 imported build summary');
+ check(await page.locator('.g105-imported').innerText().then(t=>t.includes('450')),'10.5 imported stats displayed');
+ check(await page.locator('.g105-imported .g105-route').count()===3,'10.5 post-import next actions');
+ await page.locator('[data-g105="undo-link"]').click();
+ check(await page.locator('#g105-advanced').evaluate(e=>e.open),'10.5 direct undo route');
+ check(await page.locator('[data-s10-action="undo"]').isEnabled(),'10.5 existing undo available');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
