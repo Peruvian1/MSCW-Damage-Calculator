@@ -8,4 +8,4 @@ for(const job of Object.keys(a.JOBS)){const p=a.baseProfile(job,'Test');const be
 for(const n of [0,-1,101,1.5,NaN,Infinity])assert.equal(a.g107Preview(a.prof(),a.target(),'stat',n),null);
 assert.equal(a.g107Preview(a.prof(),a.target(),'unknown',10),null);
 for(const lang of ['en','es']){a.state.lang=lang;const f=a.renderForm();for(const id of ['monsterSearch','select-skill','profileSelect','g107-details','g107-results','g107-preview'])assert.equal(f.split('id="'+id+'"').length,2);assert.ok(a.g107PreviewHTML(a.prof(),a.target(),'attack',10).includes('g107-bars'));}
-assert.ok(html.includes('10.7.0 Beta'));console.log('10.7 quick simulator and all-class previews passed');
+assert.ok(/(?:10\.7|12\.0)\.0 Beta/.test(html));console.log('10.7 quick simulator and all-class previews passed');
