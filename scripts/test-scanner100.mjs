@@ -19,4 +19,4 @@ a.s10Merge('stat',[a.s10Parse('LEVEL 87\nSTR 4\nDEX 4\nINT 451\nLUK 42','stat')]
 assert.equal(a.s10CanApply(),false);a.manual(true);a.review(true);assert.equal(a.s10CanApply(),true);
 a.scanValues.gloveMagic='';assert.equal(a.s10CanApply(),false);
 for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='scan';a.render();assert.ok(a.s10Workspace().includes('s10-number-field'));assert.ok(a.s10ImportPreview().includes('450'));}
-assert.ok(/10\.[056]\.0 Beta/.test(html));console.log('Arcane Vision 10.0 recovery regression checks passed');
+assert.ok(/10\.[0567]\.0 Beta/.test(html));console.log('Arcane Vision 10.0 recovery regression checks passed');
