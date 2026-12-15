@@ -188,6 +188,22 @@ try{
  await page.locator('[data-action="resetGearUpgrade"]').click();
 
 
+ await page.locator('#g124-budget').fill('2000');
+ await page.locator('#g124-key-1').selectOption('glovesM');
+ const budgetBase=await page.evaluate(()=>Number(prof().glovesM));
+ await page.locator('#g124-value-1').fill(String(budgetBase+5));
+ await page.locator('#g124-cost-1').fill('1000');
+ await page.locator('#g124-key-2').selectOption('glovesM');
+ await page.locator('#g124-value-2').fill(String(budgetBase+10));
+ await page.locator('#g124-cost-2').fill('4000');
+ await page.locator('[data-g124-run]').click();
+ check(await page.locator('#g124-result tbody tr').count()===2,'12.4 two alternative offers');
+ check(await page.locator('#g124-result').innerText().then(t=>t.includes('Over')&&t.includes('Within')),'12.4 budget classification');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===savedGearBefore,'12.4 no saved profile mutation');
+ await page.locator('#g124-budget').fill('3000');
+ check(await page.locator('#g124-result').innerText()==='','12.4 stale budget result cleared');
+
+
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
