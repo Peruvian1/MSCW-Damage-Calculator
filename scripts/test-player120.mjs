@@ -1,0 +1,19 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
+const today='2026-12-14',goal=a.g120Goal('p','net',1000,'2026-12-10',today);
+assert.ok(goal);assert.equal(a.g120Goal('p','net',0,today,today),null);assert.equal(a.g120Goal('p','net',1000,'2026-02-30',today),null);assert.equal(a.g120Goal('p','net',1000,'2026-12-15',today),null);assert.equal(a.g120Goal('p','minutes',1000001,today,today),null);assert.equal(a.g120Goal('p','exp','',today,today),null);
+const rows=[{profile:'p',date:'2026-12-10',minutes:30,earned:800,spent:300,exp:1200},{profile:'p',date:'2026-12-14',minutes:60,earned:500,spent:100,exp:1800},{profile:'other',date:today,minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-09',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-15',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:today,minutes:-1,earned:999999,spent:0,exp:999999}];
+assert.deepEqual(a.g120Progress(goal,rows,today),{total:900,count:2,pct:90,remaining:100,complete:false});
+assert.equal(a.g120Progress(a.g120Goal('p','exp',2000,'2026-12-10',today),rows,today).complete,true);
+assert.equal(a.g120Progress(a.g120Goal('p','minutes',120,'2026-12-10',today),rows,today).total,90);
+assert.equal(a.g120Progress(goal,[{profile:'p',date:today,minutes:1,earned:0,spent:500}],today).pct,-50);
+const m=a.findMob('Red Drake');
+for(const job of Object.keys(a.JOBS)){const p=a.baseProfile(job,'Test'),field=a.activeGearFields(p)[0][0],q={...p,[field]:p[field]+5},prior=JSON.stringify(p),r=a.compute(p,m);const comp=a.g120Comparison(p,q,m,'p','Test gear',1000,1000);assert.ok(comp,job);assert.equal(comp.base,r.avgEffective);assert.equal(comp.proposed,a.compute(q,m).avgEffective);assert.equal(comp.fields[0].key,field);assert.equal(JSON.stringify(p),prior);assert.equal(a.g120Comparison(p,p,m,'p','same',0,1000),null);assert.equal(a.g120Comparison(p,q,m,'p','bad price',-1,1000),null);assert.equal(a.g120Advice({...p,scanNeedsStar:true},m,r,[1,1]).key,'verify');assert.equal(a.g120Advice({...p,scanNeedsStar:false},m,{avgEffective:100},[.99,1]).key,'measure');assert.equal(a.g120Advice({...p,scanNeedsStar:false},m,{avgEffective:100},[.1,.99]).key,'upgrade');assert.equal(a.g120Advice({...p,scanNeedsStar:false},m,{avgEffective:100},[.1,.2]).key,'target');assert.equal(a.g120Advice({...p,scanNeedsStar:false},{...m,custom:true},{avgEffective:100},[1,1]).key,'validate');}
+assert.ok(a.g120MissingHTML().includes('data-g120-field="int"'));
+a.scanValues.int='400';assert.ok(!a.g120MissingHTML().includes('data-g120-field="int"'));
+for(const lang of ['en','es']){a.state.lang=lang;for(const tab of ['home','scan','sim','gear','records']){a.state.tab=tab;a.render();}assert.ok(a.g120QuickNav().includes('aria-current="page"'));}
+assert.ok(html.includes('12.0.0 Beta'));console.log('12.0 player experience regression passed');
