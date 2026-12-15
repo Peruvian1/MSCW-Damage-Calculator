@@ -34,6 +34,6 @@ const r1=a.aiRank(p,{minLv:60,sort:'exp'}),cache=a.getCache();
 const r2=a.aiRank(p,{minLv:60,sort:'net'});assert.equal(a.getCache(),cache);assert.equal(r1.length,r2.length);
 a.aiRank({...p,int:p.int+1},{minLv:60});assert.notEqual(a.getCache(),cache);
 assert.ok(a.csv([['=1+1','  @SUM(1)',-10]]).includes("'=1+1,'  @SUM(1),-10"));
-assert.ok(/(?:7\.0|8\.[01]|9\.0|10\.[0567])\.0 Beta/.test(html));
+assert.ok(/(?:7\.0|8\.[01]|9\.0|(?:10\.[0567]|12\.0))\.0 Beta/.test(html));
 for(const lang of ['en','es'])for(const tab of ['farm','gear','cloudbuilds','party','progression','home']){a.state.lang=lang;a.state.tab=tab;a.render();}
 console.log('Arcane Lab 6.4–7.0 release regression checks passed');
