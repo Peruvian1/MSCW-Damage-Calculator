@@ -239,6 +239,13 @@ try{
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 requires review');
  await page.locator('#scan-confirm').check();
  check(await page.locator('[data-action="applyScreens"]').isEnabled(),'8.1 reviewed result may apply');
+ // Standard mode automatically escalates only an incomplete slot, keeping evidence review mandatory.
+ await page.evaluate(()=>{window.__adaptiveCalls=0;window.Tesseract={createWorker:async()=>({setParameters:async()=>{},recognize:async()=>({data:{text:++window.__adaptiveCalls<=2?'LEVEL 87 STR 4 DEX 4 LUK 42':'INT 450',confidence:85}}),terminate:async()=>{}})};});
+ await page.evaluate(()=>s10Read(['stat'],'standard'));
+ check(await page.evaluate(()=>window.__adaptiveCalls===4),'12.1 incomplete slot escalates to four passes');
+ check(await page.locator('[data-scan-field="int"]').inputValue()==='450','12.1 extra contrast reads recover missing INT');
+ check(await page.locator('[data-action="applyScreens"]').isDisabled(),'12.1 adaptive reading requires review');
+ await page.locator('#scan-confirm').check();
  await page.locator('[data-scan-field="gloveMagic"]').fill('');
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 blank glove bonus blocks import');
  check(!(await page.locator('#scan-confirm').isChecked()),'8.1 edit invalidates review');

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
 const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
-const a=new Function(setup+js+'\nreturn {s10Parse,s10NumericRegion,s10Quality,s10Mask,s10ValidCrop,s10Merge,s10ResetSlot,s10CanApply,s10Workspace,s10ImportPreview,scanValues,scanEvidence,state,render,manual:v=>s10Manual=v,review:v=>scanReviewed=v};')();
+const a=new Function(setup+js+'\nreturn {s121NeedsRetry,s10Parse,s10NumericRegion,s10Quality,s10Mask,s10ValidCrop,s10Merge,s10ResetSlot,s10CanApply,s10Workspace,s10ImportPreview,scanValues,scanEvidence,state,render,manual:v=>s10Manual=v,review:v=>scanReviewed=v};')();
 const values=a.s10Parse('LEVEL 87 STR 4 DEX 4 INT 450 (410+40) LUK 42 (37+5)','stat').values;
 assert.deepEqual(values,{level:'87',str:'4',dex:'4',int:'450',luk:'42'});
 assert.equal(a.s10Parse('• Magic Attack: +95 (83+12)','weapon').values.weaponMagic,'95');
@@ -20,3 +20,15 @@ assert.equal(a.s10CanApply(),false);a.manual(true);a.review(true);assert.equal(a
 a.scanValues.gloveMagic='';assert.equal(a.s10CanApply(),false);
 for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='scan';a.render();assert.ok(a.s10Workspace().includes('s10-number-field'));assert.ok(a.s10ImportPreview().includes('450'));}
 assert.ok(/(?:10\.[0567]|12\.0)\.0 Beta/.test(html));console.log('Arcane Vision 10.0 recovery regression checks passed');
+
+const complete=a.s10Parse('LEVEL 87 STR 4 DEX 4 INT 450 LUK 42','stat');
+const partial=a.s10Parse('LEVEL 87 STR 4 DEX 4 LUK 42','stat');
+const required=['level','str','dex','int','luk'];
+assert.equal(a.s121NeedsRetry('stat',[complete],required,{},{}),false);
+assert.equal(a.s121NeedsRetry('stat',[partial],required,{},{}),true);
+assert.equal(a.s121NeedsRetry('stat',[partial],required,{int:'manual'},{int:'450'}),false);
+assert.equal(a.s121NeedsRetry('stat',[partial],required,{int:'manual'},{int:''}),true);
+assert.equal(a.s121NeedsRetry('weapon',[a.s10Parse('Magic Attack: 95','weapon')],['weaponMagic'],{},{}),false);
+assert.equal(a.s121NeedsRetry('weapon',[a.s10Parse('Weapon Attack: 40','weapon')],['weaponMagic'],{},{}),true);
+assert.equal(a.s121NeedsRetry('stat',[complete,a.s10Parse('INT 451','stat')],required,{},{}),true);
+console.log('12.1 adaptive OCR decisions passed');
