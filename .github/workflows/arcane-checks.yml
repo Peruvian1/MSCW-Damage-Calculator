@@ -141,6 +141,9 @@ jobs:
       - name: test-player120
         timeout-minutes: 2
         run: node scripts/test-player120.mjs
+      - name: test-character125
+        timeout-minutes: 2
+        run: node scripts/test-character125.mjs
       - name: check-patch-source --test
         timeout-minutes: 2
         run: node scripts/check-patch-source.mjs --test
