@@ -132,6 +132,9 @@ jobs:
       - name: test-guided105
         timeout-minutes: 2
         run: node scripts/test-guided105.mjs
+      - name: test-search106
+        timeout-minutes: 2
+        run: node scripts/test-search106.mjs
       - name: check-patch-source --test
         timeout-minutes: 2
         run: node scripts/check-patch-source.mjs --test

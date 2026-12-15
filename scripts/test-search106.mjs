@@ -1,0 +1,23 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
+const a=new Function(setup+js+'\nreturn {ciSearch,ciJump,g106Norm,g106Context,g106HomeContext,state,prof,target,render,diCfg,baseProfile};')();
+const before=JSON.stringify(a.prof());
+assert.equal(a.g106Norm('Escáner de Daño'),'escaner de dano');
+assert.equal(a.ciSearch('red drake','mob')[0].id,'Red Drake');
+assert.ok(a.ciSearch('escáner','tab').some(x=>x.id==='scan'));
+assert.ok(a.ciSearch('damage calculator','tab').some(x=>x.id==='sim'));
+assert.ok(a.ciSearch('cronómetro','tab').some(x=>x.id==='records'));
+assert.ok(a.ciSearch('thunder bolt','skill').some(x=>x.kind==='skill'));
+assert.equal(a.ciSearch('not-a-real-tool-1234').length,0);
+assert.equal(a.ciSearch('').length,0);
+assert.ok(a.ciSearch('drake','mob').every(x=>x.kind==='mob'));
+assert.equal(JSON.stringify(a.prof()),before);
+assert.equal(a.g106Context(a.baseProfile('il'),a.target()).stats,'M.ATK');
+assert.equal(a.g106Context(a.baseProfile('assassin'),a.target()).stats,'W.ATK');
+const gear=a.ciSearch('cromi','item')[0];assert.ok(gear);
+a.ciJump('item',gear.id);assert.equal(a.state.tab,'datacatalog');assert.equal(a.diCfg().query,gear.id);assert.equal(a.diCfg().kind,'equipment');
+for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='home';a.render();assert.ok(a.g106HomeContext().includes('data-tab="apopt"'));}
+assert.ok(html.includes('10.6.0 Beta'));console.log('10.6 universal search and character context passed');

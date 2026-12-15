@@ -19,6 +19,25 @@ try{
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.ux-home-hero').waitFor();
  check(await page.locator('.g105-routes .g105-route').count()===3,'10.5 three primary goals');
+ // 10.6 search and character-specific shortcuts.
+ check(await page.locator('.g106-context').isVisible(),'10.6 contextual shortcuts visible');
+ await page.locator('#ci-search').fill('escáner');
+ await page.locator('[data-g106-filter="tab"]').click();
+ check(await page.locator('[data-ci-result="tab"][data-ci-id="scan"]').isVisible(),'10.6 bilingual tool alias');
+ await page.locator('#ci-search').press('Escape');
+ check(!(await page.locator('#ci-search-results').isVisible()),'10.6 Escape closes search');
+ await page.locator('#ci-search').fill('Red Drake');
+ await page.locator('[data-g106-filter="mob"]').click();
+ check(await page.locator('.g106-result-list button').first().getAttribute('data-ci-id')==='Red Drake','10.6 exact monster match first');
+ await page.locator('#ci-search').press('ArrowDown');
+ check(await page.locator('.g106-selected').count()===1,'10.6 keyboard result selection');
+ await page.locator('#ci-search').press('Escape');
+ await page.locator('#ci-search').fill('Cromi');
+ await page.locator('[data-g106-filter="item"]').click();
+ await page.locator('[data-ci-result="item"][data-ci-id="Cromi"]').click();
+ check(await page.locator('#di-query').inputValue()==='Cromi','10.6 item opens filtered catalog');
+ await page.locator('#nav [data-tab="home"]').click();
+
  check(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)),'10.5 advanced home closed by default');
  const demoBefore=await page.evaluate(()=>JSON.stringify(state.profiles));
  await page.locator('[data-g105="demo"]').click();

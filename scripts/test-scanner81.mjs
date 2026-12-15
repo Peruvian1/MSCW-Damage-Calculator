@@ -21,4 +21,4 @@ assert.ok(a.sc81Missing('assassin',{...stats.values,...gear.values,gloveAttack:'
 assert.equal(a.sc81ValidField('level','201'),false);assert.equal(a.sc81ValidField('gloveMagic','0'),true);
 a.scanRaw.weapon='Type: Wand';assert.equal(a.inferScanClass().job,null);
 for(const lang of ['en','es']){a.state.lang=lang;assert.ok(a.renderScanner().includes('scan-confirm'));}
-assert.ok(/(?:8\.1|9\.0|10\.[05])\.0 Beta/.test(html));console.log('8.1 scanner parser and review regression checks passed');
+assert.ok(/(?:8\.1|9\.0|10\.[056])\.0 Beta/.test(html));console.log('8.1 scanner parser and review regression checks passed');

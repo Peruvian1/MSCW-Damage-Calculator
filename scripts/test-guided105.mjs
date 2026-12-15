@@ -16,4 +16,4 @@ const before=JSON.stringify(a.state.profiles);
 for(let i=0;i<4;i++){a.demo(i);assert.ok(a.g105DemoHTML().includes('DEMO '+(i+1)+'/4'));}
 assert.equal(JSON.stringify(a.state.profiles),before);
 for(const lang of ['en','es']){a.state.lang=lang;for(const tab of ['home','scan','sim']){a.state.tab=tab;a.render();}assert.ok(a.g105Home().includes('data-tab="scan"'));assert.ok(a.g105GuideHTML().includes('aria-current="step"'));}
-assert.ok(html.includes('10.5.0 Beta'));console.log('Arcane Lab 10.5 guided experience checks passed');
+assert.ok(/10\.[56]\.0 Beta/.test(html));console.log('Arcane Lab 10.5 guided experience checks passed');
