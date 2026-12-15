@@ -170,7 +170,7 @@ try{
  await page.locator('#gear-glovesM').fill('13');
  check(await page.locator('#r70-out-build').innerHTML()==='','7.0 gear edit clears stale analysis');
  check(await page.locator('.g120-gear-impact .g107-track').count()===2,'12.0 effective gear comparison');
- check(await page.locator('.g120-chances > div').count()===3,'12.0 cast probability changes');
+ check(await page.locator('.g120-gear-impact .g120-chances > div').count()===3,'12.0 cast probability changes');
  const savedGearBefore=await page.evaluate(()=>JSON.stringify(prof()));
  await page.locator('#g120-comparison-name').fill('Gloves test');
  await page.locator('[data-g120="comparison-save"]').click();
