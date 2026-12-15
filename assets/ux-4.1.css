@@ -286,3 +286,18 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .g105-next small{display:block;color:#bbc9df;margin-top:8px}.g105-guide .av-buttons{margin-top:8px}
 #g105-upload,#g105-review,#g105-live,#g105-recovery{scroll-margin-top:85px}
 @media(max-width:760px){.g105-routes,.g105-quick{grid-template-columns:minmax(0,1fr)}.g105-route{flex-direction:row;align-items:center;padding:14px}.g105-route>span:last-child{margin:0 0 0 auto}.g105-icon{flex-shrink:0}.g105-next{align-items:flex-start;flex-direction:column}.g105-next .button{width:100%}.g105-steps{gap:4px}.g105-step{flex-direction:column;font-size:11px}.g105-head .button{max-width:100%;white-space:normal}}
+
+/* 10.6 searchable command centre */
+.g106-filters{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:1;padding:6px;background:#121f33;border-bottom:1px solid #354762}
+.ci-search-results .g106-filters button{width:auto;display:inline-flex;border:1px solid #415577;border-radius:8px;padding:6px 10px;font-size:12px}
+.ci-search-results .g106-filters button[aria-pressed=true]{background:#382e59;border-color:#a78bfa}
+.g106-result-list button span{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.g106-result-list button small:last-child{flex-shrink:0}
+.g106-result-list button.g106-selected{background:#253552;outline:1px solid #b5a2ff}
+.g106-context{margin:12px 0 16px;padding:16px;border:1px solid #34465e;border-radius:12px;background:#111b2b;min-width:0}
+.g106-context h3{margin:5px 0}
+.g106-context-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:10px}
+.g106-context-actions .g105-route{padding:12px;flex-direction:row;align-items:center}
+.g106-context-actions .g105-icon{flex-shrink:0;width:32px;height:32px;font-size:15px}
+.g106-context-actions .g105-route strong{font-size:14px}
+@media(max-width:760px){.g106-context-actions{grid-template-columns:1fr}.g106-result-list button small:last-child{max-width:95px;white-space:normal}.ci-search-results .g106-filters button{font-size:11px;padding:5px 8px}}
