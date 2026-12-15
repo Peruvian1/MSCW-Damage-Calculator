@@ -129,6 +129,9 @@ jobs:
       - name: test-scanner100
         timeout-minutes: 2
         run: node scripts/test-scanner100.mjs
+      - name: test-guided105
+        timeout-minutes: 2
+        run: node scripts/test-guided105.mjs
       - name: check-patch-source --test
         timeout-minutes: 2
         run: node scripts/check-patch-source.mjs --test
