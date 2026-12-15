@@ -1,0 +1,3 @@
+# 12.6 candidate — measured progression advice
+
+Adds a panel to existing progression planner: manually entered remaining EXP and available mesos, weighted recent measured rates, projected hours and balance, contextual next action. Historical rates aggregate all maps for the active character, not the selected target. Target-specific combat advice remains modeled. One hour is a heuristic sample threshold, not statistical confidence. No EXP table or market prices inferred; no profile mutations. Ten-class local synthetic regression passed; CI and browser pending. Main post-merge workflows for 12.5 were not returned by GitHub; production not verified.

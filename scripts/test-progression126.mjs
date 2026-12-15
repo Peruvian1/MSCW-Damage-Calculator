@@ -1,0 +1,7 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
+const a=new Function("const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:\"\",textContent:\"\"});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};"+js+'\nreturn {g126Plan,g126HTML,baseProfile,JOBS,findMob};')();
+const now=Date.parse('2026-12-15T12:00:00Z'),m=a.findMob('Red Drake');for(const job of Object.keys(a.JOBS)){const p=a.baseProfile(job,'Test'),rows=[{profile:'a',date:'2026-12-15',minutes:60,exp:1000,earned:100,spent:300},{profile:'b',date:'2026-12-15',minutes:60,exp:999999,earned:0,spent:0}],before=JSON.stringify([p,rows]);const x=a.g126Plan(p,m,rows,'a',100,2000,now);assert.equal(x.hours,2);assert.equal(x.projected,-300);assert.equal(x.activity.count,1);assert.equal(a.g126Plan(p,m,[],'a',0,2000,now).hours,null);assert.equal(a.g126Plan(p,m,rows,'a',-1,2000,now),null);assert.equal(JSON.stringify([p,rows]),before);assert.ok(a.g126HTML(x).includes('data-tab'));}
+console.log('12.6 progression regression passed');

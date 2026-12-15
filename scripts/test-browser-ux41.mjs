@@ -130,6 +130,12 @@ try{
  await page.locator('#nav details[data-ux-group="farm"] summary').click();
  await page.locator('#nav [data-tab="progression"]').click();
  await page.locator('#pp46-milestones').waitFor();
+ await page.locator('#g126-exp').fill('100000');
+ await page.locator('#g126-budget').fill('1000');
+ await page.locator('[data-g126-run]').click();
+ check(await page.locator('#g126-out button').count()===1,'12.6 progression recommendation');
+ await page.locator('#g126-exp').fill('200000');
+ check(await page.locator('#g126-out button').count()===0,'12.6 clears stale result');
  const level=await page.evaluate(()=>Number(document.querySelector('#pp46-milestones').placeholder.split(',')[0]));
  await page.locator('#pp46-milestones').fill(level+', 1000000');
  await page.locator('[data-pp46="calc"]').click();
