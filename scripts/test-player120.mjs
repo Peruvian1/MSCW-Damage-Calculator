@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
 const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
-const a=new Function(setup+js+'\nreturn {g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
+const a=new Function(setup+js+'\nreturn {g122Activity,g122Dashboard,g120Goal,g120Progress,g120Advice,g120Comparison,g120Home,g120QuickNav,g120MissingHTML,g120Store,g120ActiveGoal,prof,target,state,render,compute,baseProfile,JOBS,activeGearFields,findMob,scanValues,sc81Missing};')();
 const today='2026-12-14',goal=a.g120Goal('p','net',1000,'2026-12-10',today);
 assert.ok(goal);assert.equal(a.g120Goal('p','net',0,today,today),null);assert.equal(a.g120Goal('p','net',1000,'2026-02-30',today),null);assert.equal(a.g120Goal('p','net',1000,'2026-12-15',today),null);assert.equal(a.g120Goal('p','minutes',1000001,today,today),null);assert.equal(a.g120Goal('p','exp','',today,today),null);
 const rows=[{profile:'p',date:'2026-12-10',minutes:30,earned:800,spent:300,exp:1200},{profile:'p',date:'2026-12-14',minutes:60,earned:500,spent:100,exp:1800},{profile:'other',date:today,minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-09',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:'2026-12-15',minutes:60,earned:100000,spent:0,exp:50000},{profile:'p',date:today,minutes:-1,earned:999999,spent:0,exp:999999}];
@@ -17,3 +17,19 @@ assert.ok(a.g120MissingHTML().includes('data-g120-field="int"'));
 a.scanValues.int='400';assert.ok(!a.g120MissingHTML().includes('data-g120-field="int"'));
 for(const lang of ['en','es']){a.state.lang=lang;for(const tab of ['home','scan','sim','gear','records']){a.state.tab=tab;a.render();}assert.ok(a.g120QuickNav().includes('aria-current="page"'));}
 assert.ok(html.includes('12.0.0 Beta'));console.log('12.0 player experience regression passed');
+
+const now=Date.parse('2026-12-14T12:00:00Z');
+const activity=a.g122Activity([
+ {profile:'p',date:'2026-12-08',minutes:30,exp:300,earned:100,spent:200},
+ {profile:'p',date:'2026-12-14',minutes:90,exp:2100,earned:1000,spent:200},
+ {profile:'p',date:'2026-12-07',minutes:60,exp:99999,earned:99999,spent:0},
+ {profile:'p',date:'2026-12-15',minutes:60,exp:99999,earned:99999,spent:0},
+ {profile:'other',date:'2026-12-14',minutes:60,exp:99999,earned:99999,spent:0},
+ {profile:'p',date:'2026-12-14',minutes:0,exp:99999,earned:99999,spent:0},
+ {profile:'p',date:'2026-12-14',minutes:60,exp:1,earned:1,spent:-1}
+],'p',now);
+assert.deepEqual(activity,{minutes:120,exp:2400,net:700,count:2,expHour:1200,netHour:350});
+assert.equal(a.g122Activity([], 'p',now),null);
+assert.equal(a.g122Activity([{profile:'p',date:'2026-12-14',minutes:60,exp:0,earned:0,spent:100}], 'p',now).netHour,-100);
+assert.ok(a.g122Dashboard(a.prof(),a.target(),a.compute(a.prof(),a.target())).includes('g122-dashboard'));
+console.log('12.2 dashboard activity regression passed');
