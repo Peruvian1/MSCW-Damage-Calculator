@@ -72,6 +72,25 @@ try{
  check(await page.locator('.vi-match .vi-icon svg').count()===2,'matchup artwork');
  check(await page.locator('details[data-ux-group="build"]').evaluate(e=>e.open),'active group auto-open');
  check(await page.locator('details[data-ux-panel="advanced"]').evaluate(e=>!e.open),'advanced panel collapsed');
+ check(!(await page.locator('#g107-details').evaluate(e=>e.open)),'10.7 build settings collapsed');
+ check(!(await page.locator('#g107-results').evaluate(e=>e.open)),'10.7 detailed results collapsed');
+ check(await page.locator('#monsterSearch').isVisible(),'10.7 target visible');
+ check(await page.locator('#select-skill').isVisible(),'10.7 skill visible');
+ const quickBefore=await page.evaluate(()=>JSON.stringify(prof()));
+ await page.locator('#g107-kind').selectOption('attack');
+ await page.locator('[data-g107-amount="20"]').click();
+ check(await page.locator('#g107-amount').inputValue()==='20','10.7 quick preset');
+ check(await page.locator('#g107-preview .g107-track').count()===2,'10.7 comparison bars');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===quickBefore,'10.7 preview does not mutate profile');
+ await page.locator('#g107-amount').fill('0');
+ check(await page.locator('#g107-preview').innerText().then(t=>t.includes('1 to 100')),'10.7 invalid amount rejected');
+ await page.locator('[data-g107-amount="5"]').click();
+ await page.locator('[data-g107="edit"]').click();
+ check(await page.locator('#g107-details').evaluate(e=>e.open),'10.7 direct edit route');
+ await page.locator('[data-g107="results"]').first().click();
+ check(await page.locator('#g107-results').evaluate(e=>e.open),'10.7 direct results route');
+ await page.locator('#g107-results > summary').click();
+
  await page.locator('details[data-ux-panel="stats"]').evaluate(e=>e.open=true);
  const input=page.locator('#number-int');const before=Number(await input.inputValue());await input.fill(String(before+20));await input.dispatchEvent('change');
  await page.waitForFunction(old=>document.querySelector('.ux-live-value strong')?.textContent!==old,original);

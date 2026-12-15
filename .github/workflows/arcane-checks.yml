@@ -135,6 +135,9 @@ jobs:
       - name: test-search106
         timeout-minutes: 2
         run: node scripts/test-search106.mjs
+      - name: test-quick107
+        timeout-minutes: 2
+        run: node scripts/test-quick107.mjs
       - name: check-patch-source --test
         timeout-minutes: 2
         run: node scripts/check-patch-source.mjs --test
