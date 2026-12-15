@@ -1,0 +1,3 @@
+# Arcane Lab 12.3 candidate — Interactive gear experiments
+
+The equipment screen ranks each eligible attribute by effective damage gain from +5, always against the saved profile, current skill and target. Quick +1/+5/+10 buttons stage one attribute in the existing draft after confirmation if a previous draft or price exists. They clear the old price and do not write equipment stats to the saved profile. Equal increments are not equally priced; this is sensitivity analysis, not a market or ROI recommendation. Existing explicit Apply and Reset remain intact. Includes unit and browser integration checks; real-game accuracy remains unverified. Branding unchanged until release validation.
