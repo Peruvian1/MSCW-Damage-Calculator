@@ -89,6 +89,9 @@ try{
  check(await page.locator('#g107-details').evaluate(e=>e.open),'10.7 direct edit route');
  await page.locator('[data-g107="results"]').first().click();
  check(await page.locator('#g107-results').evaluate(e=>e.open),'10.7 direct results route');
+ check(await page.locator('.g120-advice').isVisible(),'12.0 model-based next action');
+ check(await page.locator('.g120-nav button').count()===5,'12.0 five quick navigation routes');
+
  await page.locator('#g107-results > summary').click();
 
  await page.locator('details[data-ux-panel="stats"]').evaluate(e=>e.open=true);
@@ -166,6 +169,15 @@ try{
  check(await page.locator('#r70-out-build tbody tr').count()===1,'7.0 combined build result');
  await page.locator('#gear-glovesM').fill('13');
  check(await page.locator('#r70-out-build').innerHTML()==='','7.0 gear edit clears stale analysis');
+ check(await page.locator('.g120-gear-impact .g107-track').count()===2,'12.0 effective gear comparison');
+ check(await page.locator('.g120-chances > div').count()===3,'12.0 cast probability changes');
+ const savedGearBefore=await page.evaluate(()=>JSON.stringify(prof()));
+ await page.locator('#g120-comparison-name').fill('Gloves test');
+ await page.locator('[data-g120="comparison-save"]').click();
+ check(await page.locator('#g120-comparison-status').innerText()==='Comparison saved.','12.0 comparison saved');
+ check(await page.locator('.g120-saved-row').innerText().then(t=>t.includes('Gloves test')),'12.0 saved comparison visible');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===savedGearBefore,'12.0 saving comparison does not apply gear');
+
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
@@ -184,6 +196,13 @@ try{
  await page.locator('[data-a80-action="timer-start"]').click();
  await page.locator('[data-a80-action="timer-pause"]').click();
  check(await page.locator('[data-a80-action="timer-resume"]').count()===1,'8.0 timer pause');
+ await page.locator('#g120-goal-kind').selectOption('exp');
+ await page.locator('#g120-goal-amount').fill('100000');
+ await page.locator('[data-g120="goal-save"]').click();
+ check(await page.locator('#g120-goal-status').innerText()==='Goal saved.','12.0 measured goal saved');
+ check(await page.locator('#g120-goals .g120-track').count()===1,'12.0 goal progress bar');
+ check(await page.locator('#g120-goal-amount').inputValue()==='100000','12.0 saved goal amount');
+
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.a80-tile[data-tab="datacatalog"]').click();
@@ -201,8 +220,15 @@ try{
  check(!(await page.locator('#g105-advanced').evaluate(e=>e.open)),'10.5 advanced scanner closed by default');
  check(await page.locator('#g105-review').isVisible(),'10.5 review always visible');
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no premature import');
+ check(await page.locator('.g120-nav [aria-current="page"]').getAttribute('data-g120-route')==='scan','12.0 direct route state');
+ await page.locator('[data-g120-field="int"]').click();
+ check(await page.evaluate(()=>document.activeElement?.dataset.scanField==='int'),'12.0 missing value focus');
+ check(await page.locator('[data-scan-field="int"]').getAttribute('aria-invalid')==='true','12.0 invalid field accessible');
+
  const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=120;c.height=80;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,120,80);ctx.fillStyle='#000';ctx.fillText('OCR test',10,30);return c.toDataURL('image/png').split(',')[1];});
- for(const slot of ['stat','weapon','gloves'])await page.locator('[data-scan-file="'+slot+'"]').setInputFiles({name:slot+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await page.evaluate(png=>{const bytes=Uint8Array.from(atob(png),c=>c.charCodeAt(0)),dt=new DataTransfer();dt.items.add(new File([bytes],'stat.png',{type:'image/png'}));document.querySelector('[data-scan-slot="stat"]').dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));},png);
+ check(await page.locator('#scanReadyCount').innerText().then(t=>t.includes('1/3')),'12.0 drag/drop screenshot');
+ for(const slot of ['weapon','gloves'])await page.locator('[data-scan-file="'+slot+'"]').setInputFiles({name:slot+'.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  await page.evaluate(()=>{window.__scanCalls=0;window.__scanWorkers=0;window.__scanTerminated=0;window.Tesseract={createWorker:async()=>{window.__scanWorkers++;return {setParameters:async()=>{},recognize:async()=>{const slot=Math.floor(window.__scanCalls++/2);return {data:{text:['LEVEL 87\nSTR 4\nDEX 4\nINT 45O (410+40)\nLUK 42 (37+5)','Type: Wand\nMagic Attack: +9S (83+12)','Magic Attack: +14 (9+5)'][slot]||''}};},terminate:async()=>{window.__scanTerminated++;}};}};});
  await page.locator('[data-action="readScreens"]').click();
  await page.waitForFunction(()=>document.querySelector('#scanMessage')?.textContent.includes('7/7 required fields filled')&&window.__scanTerminated===1);
