@@ -19,6 +19,16 @@ try{
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.g130-focus').waitFor();
  check(await page.locator('.g130-list').count()===2,'13.0 two cast rankings');
+ check(await page.locator('.g130-list:visible').count()===1,'one recommendation list at a time');
+ const castBefore=await page.evaluate(()=>JSON.stringify(prof()));
+ for(const n of [1,2]){
+  await page.locator('[data-g135-cast="'+n+'"]').click();
+  check(await page.locator('[data-g135-list="'+n+'"]').isVisible(),'cast selection displays chosen recommendations');
+  check(await page.locator('.g130-list:visible').count()===1,'only chosen group visible');
+  check(await page.locator('[data-g135-cast="'+n+'"]').getAttribute('aria-pressed')==='true','cast selection announces active state');
+ }
+ check(await page.evaluate(()=>JSON.stringify(prof()))===castBefore,'cast choice does not change character');
+ await page.locator('[data-g135-cast="1"]').click();
  check(await page.locator('.g134-main-nav button').count()===3,'simple navigation has three direct routes');
  check(!(await page.locator('.g134-explain').evaluate(e=>e.open)),'ranking explanation closed by default');
  await page.locator('[data-g134-route="finder"]').click();
@@ -35,10 +45,13 @@ try{
  await page.locator('#g132-mob-query').press('Enter');
  check(await page.evaluate(()=>state.tab==='home'&&target().name==='Red Drake'),'13.x keyboard target update stays on home');
  check((await page.locator('.g130-target').innerText()).includes('Red Drake'),'13.x current damage panel refreshed');
- const firstRank=page.locator('.g130-mob').first();
+ const firstRank=page.locator('.g130-mob:visible').first();
  if(await firstRank.count()){const name=await firstRank.getAttribute('data-g132-mob');await firstRank.click();check(await page.evaluate(name=>state.tab==='home'&&target().name===name,name),'13.x rank selection stays on home');}
  await page.setViewportSize({width:390,height:844});
  check(await page.locator('#g132-mob-query').isVisible(),'13.x mobile target search visible');
+ await page.locator('[data-g135-cast="2"]').click();
+ check(await page.locator('[data-g135-list="2"]').isVisible(),'two cast recommendations reachable on mobile');
+ check(await page.locator('.g130-list:visible').count()===1,'mobile avoids duplicate ranking rows');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'13.x compact mobile home no overflow');
  await page.setViewportSize({width:1440,height:1000});
 
