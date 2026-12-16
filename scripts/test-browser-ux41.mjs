@@ -19,6 +19,11 @@ try{
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.g130-focus').waitFor();
  check(await page.locator('.g130-list').count()===2,'13.0 two cast rankings');
+ check(await page.locator('.g134-main-nav button').count()===3,'simple navigation has three direct routes');
+ check(!(await page.locator('.g134-explain').evaluate(e=>e.open)),'ranking explanation closed by default');
+ await page.locator('[data-g134-route="finder"]').click();
+ check(await page.evaluate(()=>state.tab==='finder'),'simple navigation reaches monster finder');
+ await page.locator('#nav [data-tab="home"]').click();
  check(!(await page.locator('#g130-extra').evaluate(e=>e.open)),'13.0 secondary tools collapsed');
  // Fast target path, invalid input protection and mobile layout.
  const initialTarget=await page.evaluate(()=>target().name);
@@ -74,7 +79,7 @@ try{
  check(await page.locator('.ux-character-mark .vi-icon svg').count()===1,'local class artwork');
  check(await page.locator('img.vi-reference').count()===0,'external sprites off by default');
  check(await page.locator('.ux-nav-group').count()===8,'eight navigation groups');
- check(await page.locator('#nav details[open]').count()<=1,'collapsed initial navigation');
+ check(await page.locator('#nav details[open]').count()===0,'all specialist groups collapsed on home');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'desktop home no overflow');
 
  await page.locator('[data-sa58-run]').click();
@@ -149,7 +154,10 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile simulator no overflow');
  await page.screenshot({path:'artifacts/ux41/mobile-simulator.png',fullPage:true});
  await page.locator('#ux-menu-toggle').click();
- await page.locator('#nav details[data-ux-group="farm"] summary').click();
+ const farmGroup=page.locator('#nav details[data-ux-group="farm"]');
+ if(!(await farmGroup.evaluate(e=>e.open)))await farmGroup.locator('summary').click();
+ check(await farmGroup.evaluate(e=>e.open),'farming navigation expanded before choosing progression');
+ check(await page.locator('#nav [data-tab="progression"]').isVisible(),'progression accessible in mobile menu');
  await page.locator('#nav [data-tab="progression"]').click();
  await page.locator('#pp46-milestones').waitFor();
  await page.locator('#g126-exp').fill('100000');
