@@ -2133,10 +2133,13 @@ function g105Sync(){const el=$('g105-guide-content');if(el){const html=g105Guide
 document.addEventListener('click',e=>{
  const button=e.target.closest?.('[data-g136-crop]');if(!button)return;
  const slot=button.dataset.g136Crop;if(state.tab!=='scan'||!scanFiles[slot]||scanBusy||s10SelfBusy||avReading)return;
- g105Advanced=true;const advanced=$('g105-advanced');if(advanced)advanced.open=true;
- const select=$('s10-crop-slot');if(!select)return;
- select.value=slot;select.dispatchEvent(new Event('change',{bubbles:true}));
- for(let parent=select.parentElement;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
+ // Set the crop state directly; synthetic change can trigger global render handlers.
+ g105Advanced=true;s10CropSlot=slot;render();
+ const select=$('s10-crop-slot'),controls=$('s10-crop-controls');if(!select||!controls)return;
+ select.value=slot;controls.innerHTML=s10CropControls();
+ const field=$('s10-number-field');if(field)field.innerHTML=s10FieldOptions();
+ const image=$('s10-crop-image');
+ for(let parent=image;parent;parent=parent.parentElement){if(parent.tagName==='DETAILS')parent.open=true;}
  g105Sync();select.focus();select.scrollIntoView({block:'center'});
 });
 function g105Scroll(id){$(id)?.scrollIntoView?.({block:'start',behavior:'smooth'});}
