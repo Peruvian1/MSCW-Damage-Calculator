@@ -19,6 +19,11 @@ try{
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.g130-focus').waitFor();
  check(await page.locator('.g130-list').count()===2,'13.0 two cast rankings');
+ check(await page.locator('.g134-main-nav button').count()===3,'simple navigation has three direct routes');
+ check(!(await page.locator('.g134-explain').evaluate(e=>e.open)),'ranking explanation closed by default');
+ await page.locator('[data-g134-route="finder"]').click();
+ check(await page.evaluate(()=>state.tab==='finder'),'simple navigation reaches monster finder');
+ await page.locator('#nav [data-tab="home"]').click();
  check(!(await page.locator('#g130-extra').evaluate(e=>e.open)),'13.0 secondary tools collapsed');
  // Fast target path, invalid input protection and mobile layout.
  const initialTarget=await page.evaluate(()=>target().name);
