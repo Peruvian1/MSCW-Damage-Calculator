@@ -20,6 +20,23 @@ try{
  await page.locator('.g130-focus').waitFor();
  check(await page.locator('.g130-list').count()===2,'13.0 two cast rankings');
  check(!(await page.locator('#g130-extra').evaluate(e=>e.open)),'13.0 secondary tools collapsed');
+ // Fast target path, invalid input protection and mobile layout.
+ const initialTarget=await page.evaluate(()=>target().name);
+ await page.locator('#g132-mob-query').fill('not a real mob');
+ await page.locator('[data-g132-apply]').click();
+ check(await page.evaluate(()=>target().name)===initialTarget,'13.x invalid target does not mutate build');
+ check((await page.locator('#g132-status').innerText()).length>0,'13.x invalid target announces error');
+ await page.locator('#g132-mob-query').fill('Red Drake');
+ await page.locator('#g132-mob-query').press('Enter');
+ check(await page.evaluate(()=>state.tab==='home'&&target().name==='Red Drake'),'13.x keyboard target update stays on home');
+ check((await page.locator('.g130-target').innerText()).includes('Red Drake'),'13.x current damage panel refreshed');
+ const firstRank=page.locator('.g130-mob').first();
+ if(await firstRank.count()){const name=await firstRank.getAttribute('data-g132-mob');await firstRank.click();check(await page.evaluate(name=>state.tab==='home'&&target().name===name,name),'13.x rank selection stays on home');}
+ await page.setViewportSize({width:390,height:844});
+ check(await page.locator('#g132-mob-query').isVisible(),'13.x mobile target search visible');
+ check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'13.x compact mobile home no overflow');
+ await page.setViewportSize({width:1440,height:1000});
+
  await page.locator('#g130-extra > summary').click();
  await page.locator('.ux-home-hero').waitFor();
  check(await page.locator('.g105-routes .g105-route').count()===3,'10.5 three primary goals');
