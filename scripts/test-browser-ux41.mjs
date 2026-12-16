@@ -372,6 +372,12 @@ try{
  await page.locator('#s10-mode').selectOption('standard');
  // Reload one test image so the existing 9.0 readiness wait remains valid.
  await page.locator('[data-scan-file="stat"]').setInputFiles({name:'stat.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ const beforeCrop=await page.evaluate(()=>JSON.stringify(prof()));
+ await page.locator('[data-g136-crop="stat"]').click();
+ check(await page.locator('#s10-crop-slot').inputValue()==='stat','guided crop selects uploaded stat slot');
+ check(await page.locator('#s10-crop-image').isVisible(),'guided crop reveals original screenshot');
+ check(await page.locator('[data-g136-crop="weapon"]').count()===0,'no crop action for missing weapon');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===beforeCrop,'opening crop does not mutate character');
  // 9.0 capture permission path uses a synthetic canvas stream, never the actual game.
  await page.waitForFunction(()=>!document.querySelector('[data-action="readScreens"]').disabled);
  await page.locator('[data-action="clearScreens"]').click();
