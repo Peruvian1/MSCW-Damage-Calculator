@@ -1,0 +1,4 @@
+# 13.1 OCR evaluation — partial implementation
+Base: 7abf0d19eac62b49459417e0d90d0f93a5bcc32a (13.0).
+Added field-level exact-match precision (correct / accepted), recall (correct / labeled), and rejection rate (missing / labeled), separated by source and class. Wrong accepted values count against precision and recall. No accepted values yields undefined precision (null).
+Synthetic arithmetic fixtures only; these are not OCR engine measurements. Real evaluation requires independently labeled screenshots, consent to use them, class and required field coverage, raw engine outputs before manual correction, and a fixed engine/configuration. Do not report real accuracy until these exist. Next: connect recorded parser/consensus outputs to evaluation and continue independent guided cropping work. No damage, profile or OAuth changes.
