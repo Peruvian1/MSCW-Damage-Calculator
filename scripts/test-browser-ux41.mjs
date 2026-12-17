@@ -144,7 +144,8 @@ try{
  await page.locator('[data-g107="results"]').first().click();
  check(await page.locator('#g107-results').evaluate(e=>e.open),'10.7 direct results route');
  check(await page.locator('.g120-advice').isVisible(),'12.0 model-based next action');
- check(await page.locator('.g120-nav button').count()===5,'12.0 five quick navigation routes');
+ check(await page.locator('.g120-nav button').count()===6,'13.x six quick navigation routes');
+ check(JSON.stringify(await page.locator('.g120-nav button').evaluateAll(nodes=>nodes.map(n=>n.dataset.g120Route)))===JSON.stringify(['home','finder','sim','scan','gear','records']),'13.x retains all previous quick routes and adds mob finder');
 
  await page.locator('#g107-results > summary').click();
 
