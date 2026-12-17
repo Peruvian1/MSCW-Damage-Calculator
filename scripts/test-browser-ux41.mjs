@@ -256,6 +256,20 @@ try{
  await page.locator('[data-world-action="restore-scenario-1"]').click();
  check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 earlier snapshot restored');
  check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 earlier snapshot preserves character');
+ await page.reload();
+ if(!(await page.locator('[data-world-action="save-scenario"]').isVisible())){
+  if(!(await page.locator('#nav').isVisible()))await page.locator('#ux-menu-toggle').click();
+  await page.locator('#nav details[data-ux-group="build"]').evaluate(e=>e.open=true);
+  await page.locator('#nav [data-tab="inventory"]').click();
+ }
+ check(await page.evaluate(()=>wInventoryScenarios().length)===2,'13.4 saved history survives reload');
+ await page.locator('[data-world-action="clear-items"]').click();
+ await page.locator('[data-world-action="restore-scenario"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+9')),'13.4 latest persisted proposal restored');
+ await page.locator('details').filter({has:page.locator('[data-world-action="restore-scenario-1"]')}).last().locator('summary').click();
+ await page.locator('[data-world-action="restore-scenario-1"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 earlier persisted proposal restored');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 reload and restore preserve character');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
