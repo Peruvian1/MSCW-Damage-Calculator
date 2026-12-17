@@ -250,6 +250,12 @@ try{
  await page.locator('[data-world-action="restore-scenario"]').click();
  check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 snapshot restores proposal');
  check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 snapshot preserves character');
+ await page.locator('[data-world-action="clear-items"]').click();
+ await page.evaluate(()=>{const x={...wInventoryScenarios()[0].items[0],delta:9};wState().items.push(x);wInventorySaveScenario();render();});
+ await page.locator('details').filter({has:page.locator('[data-world-action="restore-scenario-1"]')}).last().locator('summary').click();
+ await page.locator('[data-world-action="restore-scenario-1"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 earlier snapshot restored');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 earlier snapshot preserves character');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
