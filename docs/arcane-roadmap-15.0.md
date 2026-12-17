@@ -46,3 +46,7 @@ Base `41a72fea60dfb96302bd6f78407571dfad67f870` (PR #55 merged 2026-12-17 10:04 
 ### 13.4 second slice — inventory undo
 
 Base `70f6cb771bd0f031f0331feb053f0c30d364a811` (PR #56, 2026-12-17 11:57 UTC); both push suites passed (50047319287, 50047319339). Add one-step in-memory undo for valid proposal add/replace and nonempty clear, scoped to the current profile/job. Does not restore equipped stats or change formulas. Browser regression checks clear, restore, consumed undo and unchanged profile. Undo is not persistent across reload; scenario history and import/export validation remain outstanding. Next: verify both suites on final PR head, then scenario history. Pages and real OCR/device performance remain unverified.
+
+### 13.4 third slice — session scenario snapshots
+
+Base `a8c8756e2fd20351922fea4e7612e3add879c65a`; both push suites succeeded. Watchdog recovery: explicit save and restore latest nonempty proposal snapshot, scoped by profile/job, bounded to 20 in memory. Restore is undoable; no profile attributes or formulas changed. Browser regression checks restored proposal and unchanged character. Not persistent across reload; selection of older snapshots and import/export validation remain outstanding. Next: validate both suites on exact PR head before merge, then persistence and selection. Pages and real OCR remain unverified.
