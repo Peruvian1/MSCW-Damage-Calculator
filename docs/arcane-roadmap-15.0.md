@@ -16,3 +16,10 @@
 - 14.4 Patch-aware validation and clear data age indicators.
 - 14.5 Account sync and backups with explicit conflict handling, within existing free-tier limits.
 - 15.0 Unified player workspace with progressive disclosure, performance budget, regression gates and validated release. Market live prices deferred until authorized reliable API. No botting, paid services or guaranteed game accuracy.
+
+## Implementation checkpoint — 13.2 image quality cues (PR #53)
+
+- Existing guided crop remains available. The per-slot quality cue samples a preview bounded to 320 pixels on its longest side and reuses the existing luminance/contrast heuristic. Nearly uniform, mostly dark or mostly bright images receive an advisory; OCR remains available. A normal cue is not proof of readability or recognition accuracy.
+- Browser regression uses explicitly synthetic uniform and contrasting PNG fixtures. It checks warning visibility, continued OCR availability, warning replacement, and unchanged character profile. No real screenshot accuracy or speed measurement is claimed.
+- Regression commit: `3eda7885d6a4508ddf057cecc58837c8c2d96c00`; final PR head must pass both validation and browser UX suites before squash merge. No formula, OAuth, storage or paid-service changes.
+- Next checkpoint: verify final PR SHA and both suites, merge only if clean, verify main/Pages, then continue 13.3 mobile scanner/PWA. The 13.1 real labeled screenshot evaluation remains outstanding.
