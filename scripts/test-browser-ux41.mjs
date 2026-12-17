@@ -53,6 +53,20 @@ try{
  check(await page.locator('[data-g135-list="2"]').isVisible(),'two cast recommendations reachable on mobile');
  check(await page.locator('.g130-list:visible').count()===1,'mobile avoids duplicate ranking rows');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'13.x compact mobile home no overflow');
+
+ // Persistent mobile navigation is present on home and preserves the active build/target.
+ const mobileNav=page.locator('#root > .g120-nav');
+ check(await mobileNav.isVisible(),'13.x mobile home exposes primary navigation');
+ check(await mobileNav.locator('button').count()===6,'13.x six primary routes');
+ check(await mobileNav.evaluate(el=>getComputedStyle(el).position==='fixed'),'13.x mobile navigation stays within thumb reach');
+ const beforeMobileNav=await page.evaluate(()=>JSON.stringify({build:prof(),target:target().name}));
+ await mobileNav.locator('[data-g120-route="finder"]').click();
+ check(await page.evaluate(()=>state.tab==='finder'),'13.x mobile direct mob finder');
+ check(await mobileNav.locator('[data-g120-route="finder"]').getAttribute('aria-current')==='page','13.x announces active mob finder');
+ await mobileNav.locator('[data-g120-route="home"]').click();
+ check(await page.evaluate(()=>state.tab==='home'),'13.x mobile returns directly home');
+ check(await page.evaluate(()=>JSON.stringify({build:prof(),target:target().name}))===beforeMobileNav,'13.x mobile navigation preserves build and target');
+
  await page.setViewportSize({width:1440,height:1000});
 
  await page.locator('#g130-extra > summary').click();
@@ -130,7 +144,8 @@ try{
  await page.locator('[data-g107="results"]').first().click();
  check(await page.locator('#g107-results').evaluate(e=>e.open),'10.7 direct results route');
  check(await page.locator('.g120-advice').isVisible(),'12.0 model-based next action');
- check(await page.locator('.g120-nav button').count()===5,'12.0 five quick navigation routes');
+ check(await page.locator('.g120-nav button').count()===6,'13.x six quick navigation routes');
+ check(JSON.stringify(await page.locator('.g120-nav button').evaluateAll(nodes=>nodes.map(n=>n.dataset.g120Route)))===JSON.stringify(['home','finder','sim','scan','gear','records']),'13.x retains all previous quick routes and adds mob finder');
 
  await page.locator('#g107-results > summary').click();
 
@@ -370,11 +385,25 @@ try{
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'10.0 disabling manual mode restores screenshot gate');
  await page.locator('[data-action="clearScreens"]').click();
  await page.locator('#s10-mode').selectOption('standard');
+ // 13.2 advisory quality checks use synthetic images, not real game screenshots.
+ const beforeQuality=await page.evaluate(()=>JSON.stringify(prof()));
+ const uniformPng=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=160;c.height=80;const g=c.getContext('2d');g.fillStyle='#777';g.fillRect(0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];});
+ const statQuality=page.locator('[data-scan-slot="stat"] [data-g137-quality]');
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'synthetic-uniform.png',mimeType:'image/png',buffer:Buffer.from(uniformPng,'base64')});
+ await page.waitForFunction(()=>document.querySelector('[data-scan-slot="stat"] [data-g137-quality]')?.textContent.includes('nearly uniform'));
+ check(await statQuality.isVisible(),'13.2 uniform image advisory visible');
+ check(await page.locator('[data-action="readScreens"]').isEnabled(),'13.2 quality advisory does not block OCR');
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'synthetic-contrast.png',mimeType:'image/png',buffer:Buffer.from(adaptivePng,'base64')});
+ await page.waitForFunction(()=>document.querySelector('[data-scan-slot="stat"] [data-g137-quality]')?.textContent.includes('Image loaded'));
+ check(!(await statQuality.innerText()).includes('nearly uniform'),'13.2 replacing image clears prior warning');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===beforeQuality,'13.2 quality analysis does not mutate character');
  // Reload one test image so the existing 9.0 readiness wait remains valid.
  await page.locator('[data-scan-file="stat"]').setInputFiles({name:'stat.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  const beforeCrop=await page.evaluate(()=>JSON.stringify(prof()));
  await page.locator('[data-g136-crop="stat"]').click();
  check(await page.locator('#s10-crop-slot').inputValue()==='stat','guided crop selects uploaded stat slot');
+ await page.locator('#s10-crop-image').waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const im=document.querySelector('#s10-crop-image');return im?.complete&&im.naturalWidth>0&&im.getAttribute('src')===scanURLs.stat;});
  check(await page.locator('#s10-crop-image').isVisible(),'guided crop reveals original screenshot');
  check(await page.locator('[data-g136-crop="weapon"]').count()===0,'no crop action for missing weapon');
  check(await page.evaluate(()=>JSON.stringify(prof()))===beforeCrop,'opening crop does not mutate character');

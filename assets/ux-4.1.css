@@ -337,3 +337,16 @@ details[open]>summary .ux-nav-chevron{transform:none}
 .g120-missing{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.scan-preview input[aria-invalid="true"]{border-color:#d7a64c}
 @media(max-width:760px){.g120-nav button{font-size:11px;padding:9px 2px}.g120-nav button span{display:block;font-size:16px}.g120-home-goal,.g120-inputs{grid-template-columns:minmax(0,1fr)}.g120-advice>.button{width:100%}.g120-chances>div{padding:6px}.g120-chances strong{font-size:11px}.g120-head .button{max-width:100%;white-space:normal}}
 @media(prefers-reduced-motion:reduce){.g105-route,.g120-nav button,.g107-track span{transition:none}}
+
+/* Simple-first player navigation: keep primary routes within thumb reach. */
+.g120-nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(min-width:761px){#root[data-view="home"]>.g120-nav{display:none}}
+@media(max-width:760px){
+ .app{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+ #root>.g120-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;margin:0;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));gap:2px;border-radius:14px 14px 0 0;border:1px solid #4b4969;background:#111b2b;box-shadow:0 -6px 24px #0005}
+ #root>.g120-nav button{min-height:50px;min-width:0;padding:4px 1px;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.15}
+ #root>.g120-nav button span{font-size:18px;margin-bottom:3px}
+ #root>.g120-nav button.current{background:#302b50;border-color:#8172b8}
+ html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
+@media print{#root>.g120-nav{display:none}}
