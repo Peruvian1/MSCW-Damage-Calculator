@@ -34,3 +34,7 @@
 ### 13.3 first slice — offline scanner guidance
 
 Base `9d8b71e93fef1c0a5bae1fa216051ab70137a79b`: both push suites passed. Scanner now displays bilingual offline guidance and retains manual entry; connectivity events update the notice without resetting captures or profiles. Browser regression toggles offline/online. No claim that OCR assets are cached or mobile performance improved. Next: validate both suites, then audit PWA cache and actual offline reload.
+
+### 13.3 second slice — PWA offline reload
+
+Base `1b00f3d633071510a4fa30692be288523c87ffeb` (PR #54 merged 2026-12-17 08:57 UTC). Push workflow results not returned at inspection. Bump app-shell cache namespace; retain existing OAuth/query exclusions and asset allowlist. Add isolated Chromium context installing production worker on localhost, switching offline, reloading and checking manual scanner and mobile CSS. Commits `c272739c008cadc1c6566104c82a551bf09f4298`, `61a91d789de4842c639676e8bd0cfb017450ea00`. Tests pending; no real device performance or offline OCR claim. Next: both suites on exact head, verify base and mergeability, then inventory UX.

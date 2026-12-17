@@ -13,6 +13,21 @@ const browser=await chromium.launch({headless:true});let checks=0;
 const check=(v,m)=>{assert.ok(v,m);checks++;};
 await mkdir('artifacts/ux41',{recursive:true});
 try{
+ // Separate context: explicitly install the production worker on trustworthy localhost.
+ const offlineContext=await browser.newContext({viewport:{width:390,height:844}});
+ try {
+  const offlinePage=await offlineContext.newPage();
+  await offlinePage.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+  await offlinePage.goto(base);
+  await offlinePage.evaluate(async()=>{await navigator.serviceWorker.register('./sw.js');await navigator.serviceWorker.ready;});
+  await offlinePage.waitForFunction(()=>!!navigator.serviceWorker.controller);
+  await offlineContext.setOffline(true);
+  await offlinePage.reload({waitUntil:'domcontentloaded'});
+  await offlinePage.locator('#root > .g120-nav [data-g120-route="scan"]').click();
+  await offlinePage.locator('#g105-offline').waitFor({state:'visible'});
+  check(await offlinePage.locator('.g105-guide [data-g105="manual"]').isEnabled(),'13.3 cached shell reload offers manual scanner offline');
+  check(await offlinePage.locator('#root > .g120-nav').evaluate(el=>getComputedStyle(el).position==='fixed'),'13.3 cached mobile stylesheet loaded');
+ } finally {await offlineContext.close();}
  const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
