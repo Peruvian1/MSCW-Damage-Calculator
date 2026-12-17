@@ -245,6 +245,11 @@ try{
  check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 undo restores proposal');
  check(await page.locator('[data-world-action="undo-items"]').isDisabled(),'13.4 undo consumed');
  check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 undo preserves character');
+ await page.locator('[data-world-action="save-scenario"]').click();
+ await page.locator('[data-world-action="clear-items"]').click();
+ await page.locator('[data-world-action="restore-scenario"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 snapshot restores proposal');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 snapshot preserves character');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
