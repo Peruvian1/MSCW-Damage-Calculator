@@ -4,7 +4,7 @@
 - 12.5 Saved character comparison under a shared scenario; explicit class/skill differences.
 - 12.6 Progression recommendations tied to target, level, measured farming and budget.
 - 13.0 Consolidated player experience, release branding, accessibility, regression and production verification.
-- 13.1 OCR labeled real screenshot evaluation; field precision/recall, rejection rate, per-class fixtures; no claim before evidence.
+- 13.1 **Omitted by user decision (2026-12-17)** — real labeled OCR evaluation is excluded from mandatory 15.0 scope, not completed or validated. Retain existing OCR and regression checks; accuracy remains unverified.
 - 13.2 Guided cropping and image quality cues; reusable per-slot crops with confirmation.
 - 13.3 Faster mobile scanner and PWA, offline fallback and clear error states.
 - 13.4 Gear inventory usability and scenario history, undo and import/export validation.
@@ -22,7 +22,7 @@
 - Existing guided crop remains available. The per-slot quality cue samples a preview bounded to 320 pixels on its longest side and reuses the existing luminance/contrast heuristic. Nearly uniform, mostly dark or mostly bright images receive an advisory; OCR remains available. A normal cue is not proof of readability or recognition accuracy.
 - Browser regression uses explicitly synthetic uniform and contrasting PNG fixtures. It checks warning visibility, continued OCR availability, warning replacement, and unchanged character profile. No real screenshot accuracy or speed measurement is claimed.
 - Regression commit: `3eda7885d6a4508ddf057cecc58837c8c2d96c00`; final PR head must pass both validation and browser UX suites before squash merge. No formula, OAuth, storage or paid-service changes.
-- Next checkpoint: verify final PR SHA and both suites, merge only if clean, verify main/Pages, then continue 13.3 mobile scanner/PWA. The 13.1 real labeled screenshot evaluation remains outstanding.
+- Next checkpoint: verify final PR SHA and both suites, merge only if clean, verify main/Pages, then continue 13.3 mobile scanner/PWA. The 13.1 real labeled screenshot evaluation was subsequently excluded by user decision; see scope above.
 
 ### Simple-first mobile navigation — follow-up in PR #53
 
@@ -50,3 +50,7 @@ Base `70f6cb771bd0f031f0331feb053f0c30d364a811` (PR #56, 2026-12-17 11:57 UTC); 
 ### 13.4 third slice — session scenario snapshots
 
 Base `a8c8756e2fd20351922fea4e7612e3add879c65a`; both push suites succeeded. Watchdog recovery: explicit save and restore latest nonempty proposal snapshot, scoped by profile/job, bounded to 20 in memory. Restore is undoable; no profile attributes or formulas changed. Browser regression checks restored proposal and unchanged character. Not persistent across reload; selection of older snapshots and import/export validation remain outstanding. Next: validate both suites on exact PR head before merge, then persistence and selection. Pages and real OCR remain unverified.
+
+### 13.4 fourth slice — earlier scenario selection
+
+Base `3c20f3ac3cc071995d8ea3f5e5fe1aef5a9d98b7` (PR #58, 2026-12-17 18:57 UTC); both push suites passed (50132210400, 50132210259). Earlier session proposals are selectable in a collapsed list; restoring preserves character attributes and remains undoable. Browser regression added; results pending. Session-only history remains; next persistence and import/export validation. 13.1 omitted by user decision, not validated; no real OCR accuracy or Pages claim.
