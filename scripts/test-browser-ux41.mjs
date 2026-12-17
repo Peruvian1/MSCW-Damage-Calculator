@@ -236,6 +236,8 @@ try{
  await page.locator('#world-equipCost').fill('50000');
  await page.locator('[data-world-action="item"]').click();
  check(await page.locator('[data-vd61-toggle="Gloves"]').isChecked(),'6.1 included proposal');
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 slot card exposes signed net stat change');
+ check(await page.locator('[data-vd61-edit="Hat"] .vd61-stat-summary').count()===0,'13.4 empty slot has no invented stats');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
