@@ -320,6 +320,7 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
+ if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  check(await page.locator('.a80-tile').count()===6,'8.0 six onboarding tiles');
  await page.locator('[data-a80-action="assistant"]').click();
  check(await page.locator('#a80-out-assistant .gear-kpi').count()===3,'8.0 assistant damage context');
@@ -331,6 +332,7 @@ try{
  check(await page.locator('#a80-out-experiment').innerText().then(x=>x.includes('Experiment saved')),'8.0 experiment saved');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
+ if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  await page.locator('.a80-tile[data-tab="records"]').click();
  await page.locator('[data-a80-action="timer-start"]').click();
  await page.locator('[data-a80-action="timer-pause"]').click();
@@ -344,6 +346,7 @@ try{
 
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
+ if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  await page.locator('.a80-tile[data-tab="datacatalog"]').click();
  await page.locator('#a80-wiki-query').fill('Red Drake');
  await page.locator('#a80-wiki-kind').selectOption('monsters');
