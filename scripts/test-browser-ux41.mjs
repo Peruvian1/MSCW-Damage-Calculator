@@ -370,6 +370,18 @@ try{
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'10.0 disabling manual mode restores screenshot gate');
  await page.locator('[data-action="clearScreens"]').click();
  await page.locator('#s10-mode').selectOption('standard');
+ // 13.2 advisory quality checks use synthetic images, not real game screenshots.
+ const beforeQuality=await page.evaluate(()=>JSON.stringify(prof()));
+ const uniformPng=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=160;c.height=80;const g=c.getContext('2d');g.fillStyle='#777';g.fillRect(0,0,c.width,c.height);return c.toDataURL('image/png').split(',')[1];});
+ const statQuality=page.locator('[data-scan-slot="stat"] [data-g137-quality]');
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'synthetic-uniform.png',mimeType:'image/png',buffer:Buffer.from(uniformPng,'base64')});
+ await page.waitForFunction(()=>document.querySelector('[data-scan-slot="stat"] [data-g137-quality]')?.textContent.includes('nearly uniform'));
+ check(await statQuality.isVisible(),'13.2 uniform image advisory visible');
+ check(await page.locator('[data-action="readScreens"]').isEnabled(),'13.2 quality advisory does not block OCR');
+ await page.locator('[data-scan-file="stat"]').setInputFiles({name:'synthetic-contrast.png',mimeType:'image/png',buffer:Buffer.from(adaptivePng,'base64')});
+ await page.waitForFunction(()=>document.querySelector('[data-scan-slot="stat"] [data-g137-quality]')?.textContent.includes('Image loaded'));
+ check(!(await statQuality.innerText()).includes('nearly uniform'),'13.2 replacing image clears prior warning');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===beforeQuality,'13.2 quality analysis does not mutate character');
  // Reload one test image so the existing 9.0 readiness wait remains valid.
  await page.locator('[data-scan-file="stat"]').setInputFiles({name:'stat.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
  const beforeCrop=await page.evaluate(()=>JSON.stringify(prof()));
