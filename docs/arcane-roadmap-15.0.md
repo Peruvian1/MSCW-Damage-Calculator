@@ -30,3 +30,7 @@
 - Guided crop now opens existing controls without rebuilding the scanner DOM. Browser regression explicitly waits for the original image to be visible and decoded, retaining the visibility assertion and checking its source.
 - Browser regression covers mobile direct navigation, selected route and unchanged character/target. Commits: `2e713bfc400d51ae471a9acc21b1a05633469b36`, `ef54c21cd72706228d71b8af8638ebd5fa8eb651`, `686d0f8b70ca8064a17ed3bf4468f717419dee8a`.
 - Prior browser run 49969859212 failed at guided crop visibility. Revalidate both suites on the new final head before merging. Actual device performance and real OCR accuracy are not yet verified. Next: mobile scanner/offline fallback and simple-first secondary workspace.
+
+### 13.3 first slice — offline scanner guidance
+
+Base `9d8b71e93fef1c0a5bae1fa216051ab70137a79b`: both push suites passed. Scanner now displays bilingual offline guidance and retains manual entry; connectivity events update the notice without resetting captures or profiles. Browser regression toggles offline/online. No claim that OCR assets are cached or mobile performance improved. Next: validate both suites, then audit PWA cache and actual offline reload.

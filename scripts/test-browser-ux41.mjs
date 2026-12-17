@@ -309,6 +309,16 @@ try{
  check(await page.locator('#g105-guide-content').innerText().then(t=>t.includes('0/3 images')),'10.5 initial scanner guidance');
  check(!(await page.locator('#g105-advanced').evaluate(e=>e.open)),'10.5 advanced scanner closed by default');
  check(await page.locator('#g105-review').isVisible(),'10.5 review always visible');
+
+ check(await page.locator('#g105-offline').isHidden(),'13.3 online scanner has no offline warning');
+ await page.context().setOffline(true);
+ try {
+  await page.locator('#g105-offline').waitFor({state:'visible'});
+  check(await page.locator('#g105-offline').innerText().then(t=>t.includes('manually')),'13.3 offline fallback explained');
+  check(await page.locator('.g105-guide [data-g105="manual"]').isEnabled(),'13.3 manual entry available offline');
+ } finally {await page.context().setOffline(false);}
+ await page.locator('#g105-offline').waitFor({state:'hidden'});
+
  check(await page.locator('[data-action="applyScreens"]').isDisabled(),'8.1 no premature import');
  check(await page.locator('.g120-nav [aria-current="page"]').getAttribute('data-g120-route')==='scan','12.0 direct route state');
  await page.locator('[data-g120-field="int"]').click();
