@@ -53,6 +53,20 @@ try{
  check(await page.locator('[data-g135-list="2"]').isVisible(),'two cast recommendations reachable on mobile');
  check(await page.locator('.g130-list:visible').count()===1,'mobile avoids duplicate ranking rows');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'13.x compact mobile home no overflow');
+
+ // Persistent mobile navigation is present on home and preserves the active build/target.
+ const mobileNav=page.locator('#root > .g120-nav');
+ check(await mobileNav.isVisible(),'13.x mobile home exposes primary navigation');
+ check(await mobileNav.locator('button').count()===6,'13.x six primary routes');
+ check(await mobileNav.evaluate(el=>getComputedStyle(el).position==='fixed'),'13.x mobile navigation stays within thumb reach');
+ const beforeMobileNav=await page.evaluate(()=>JSON.stringify({build:prof(),target:target().name}));
+ await mobileNav.locator('[data-g120-route="finder"]').click();
+ check(await page.evaluate(()=>state.tab==='finder'),'13.x mobile direct mob finder');
+ check(await mobileNav.locator('[data-g120-route="finder"]').getAttribute('aria-current')==='page','13.x announces active mob finder');
+ await mobileNav.locator('[data-g120-route="home"]').click();
+ check(await page.evaluate(()=>state.tab==='home'),'13.x mobile returns directly home');
+ check(await page.evaluate(()=>JSON.stringify({build:prof(),target:target().name}))===beforeMobileNav,'13.x mobile navigation preserves build and target');
+
  await page.setViewportSize({width:1440,height:1000});
 
  await page.locator('#g130-extra > summary').click();
@@ -387,6 +401,8 @@ try{
  const beforeCrop=await page.evaluate(()=>JSON.stringify(prof()));
  await page.locator('[data-g136-crop="stat"]').click();
  check(await page.locator('#s10-crop-slot').inputValue()==='stat','guided crop selects uploaded stat slot');
+ await page.locator('#s10-crop-image').waitFor({state:'visible'});
+ await page.waitForFunction(()=>{const im=document.querySelector('#s10-crop-image');return im?.complete&&im.naturalWidth>0&&im.getAttribute('src')===scanURLs.stat;});
  check(await page.locator('#s10-crop-image').isVisible(),'guided crop reveals original screenshot');
  check(await page.locator('[data-g136-crop="weapon"]').count()===0,'no crop action for missing weapon');
  check(await page.evaluate(()=>JSON.stringify(prof()))===beforeCrop,'opening crop does not mutate character');
