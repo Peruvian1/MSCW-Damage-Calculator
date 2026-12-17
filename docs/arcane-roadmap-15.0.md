@@ -42,3 +42,7 @@ Base `1b00f3d633071510a4fa30692be288523c87ffeb` (PR #54 merged 2026-12-17 08:57 
 ### 13.4 first slice — inventory card summaries
 
 Base `41a72fea60dfb96302bd6f78407571dfad67f870` (PR #55 merged 2026-12-17 10:04 UTC); both push suites passed (50027369555, 50027369564). Existing visual proposal cards now show signed net attribute changes, without implying actual equipped items or altering profiles. Browser checks verify +6 and empty slot semantics. Commits `59acf72a5a3fc5c7c76d7f1df4e012093ba4d3b8`, `828b26e564fa5b0e1603652ae6b874563012a8f4`. Next: validate both suites, then scenario history and undo. Real OCR/device speed and public Pages remain unverified.
+
+### 13.4 second slice — inventory undo
+
+Base `70f6cb771bd0f031f0331feb053f0c30d364a811` (PR #56, 2026-12-17 11:57 UTC); both push suites passed (50047319287, 50047319339). Add one-step in-memory undo for valid proposal add/replace and nonempty clear, scoped to the current profile/job. Does not restore equipped stats or change formulas. Browser regression checks clear, restore, consumed undo and unchanged profile. Undo is not persistent across reload; scenario history and import/export validation remain outstanding. Next: verify both suites on final PR head, then scenario history. Pages and real OCR/device performance remain unverified.

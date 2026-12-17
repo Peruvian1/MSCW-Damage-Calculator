@@ -238,6 +238,13 @@ try{
  check(await page.locator('[data-vd61-toggle="Gloves"]').isChecked(),'6.1 included proposal');
  check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 slot card exposes signed net stat change');
  check(await page.locator('[data-vd61-edit="Hat"] .vd61-stat-summary').count()===0,'13.4 empty slot has no invented stats');
+ const inventoryProfile=await page.evaluate(()=>JSON.stringify(prof()));
+ await page.locator('[data-world-action="clear-items"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').count()===0,'13.4 clear removes proposal');
+ await page.locator('[data-world-action="undo-items"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 undo restores proposal');
+ check(await page.locator('[data-world-action="undo-items"]').isDisabled(),'13.4 undo consumed');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 undo preserves character');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
