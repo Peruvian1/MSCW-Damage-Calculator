@@ -58,3 +58,5 @@ Base `3c20f3ac3cc071995d8ea3f5e5fe1aef5a9d98b7` (PR #58, 2026-12-17 18:57 UTC); 
 ### 13.4 fifth slice — local scenario persistence
 
 Base `68acab93a29156189614569675c54e0cd0317e94` (PR #59 merged 2026-12-17 20:57 UTC); both push suites passed (50155934507, 50155934535). Store up to 20 snapshots in existing worldLab local state; filter malformed or cross-profile/job rows before restore. Existing persistence and undo retained; no formula, OAuth or remote schema changes. Browser regression reloads and restores both proposals; results pending. Local storage only, not a claim of account sync or backup portability. Next: validate both suites, then import/export validation. 13.1 remains omitted; Pages unverified.
+
+CI follow-up: general validation 50167483369 passed; browser run 50167483352 failed at line 324 (Ask Arcane hidden after reload reset the advanced-home disclosure). Commit `c3b36629e10d15ce7cb8615346d86308725f3ae9` explicitly opens the disclosure before interacting with assistant/onboarding, preserving the default-closed and persistence assertions. Both suites must pass on final head; no merge yet.
