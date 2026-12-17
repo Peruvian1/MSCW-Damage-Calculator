@@ -38,3 +38,7 @@ Base `9d8b71e93fef1c0a5bae1fa216051ab70137a79b`: both push suites passed. Scanne
 ### 13.3 second slice — PWA offline reload
 
 Base `1b00f3d633071510a4fa30692be288523c87ffeb` (PR #54 merged 2026-12-17 08:57 UTC). Push workflow results not returned at inspection. Bump app-shell cache namespace; retain existing OAuth/query exclusions and asset allowlist. Add isolated Chromium context installing production worker on localhost, switching offline, reloading and checking manual scanner and mobile CSS. Commits `c272739c008cadc1c6566104c82a551bf09f4298`, `61a91d789de4842c639676e8bd0cfb017450ea00`. Tests pending; no real device performance or offline OCR claim. Next: both suites on exact head, verify base and mergeability, then inventory UX.
+
+### 13.4 first slice — inventory card summaries
+
+Base `41a72fea60dfb96302bd6f78407571dfad67f870` (PR #55 merged 2026-12-17 10:04 UTC); both push suites passed (50027369555, 50027369564). Existing visual proposal cards now show signed net attribute changes, without implying actual equipped items or altering profiles. Browser checks verify +6 and empty slot semantics. Commits `59acf72a5a3fc5c7c76d7f1df4e012093ba4d3b8`, `828b26e564fa5b0e1603652ae6b874563012a8f4`. Next: validate both suites, then scenario history and undo. Real OCR/device speed and public Pages remain unverified.
