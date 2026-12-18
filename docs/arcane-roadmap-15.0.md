@@ -76,3 +76,7 @@ Base `88958139a9be4e65f0b6edf140c1c366ac307f2e` (PR #62); both push suites passe
 ### 14.0 first slice — explainable milestone target
 
 Base `5b8ad751daa243ab72cf39ecda646224784f224f` (PR #63, 2026-12-18 12:57 UTC); both push suites passed (50299996913, 50299996760). Reuse existing progression route and show bilingual recommendation rationale or no feasible target per milestone. No formula changes; modeled EXP/h is not measured. Synthetic browser assertions added; CI pending. 13.1 remains omitted, not validated. Pages unverified. Next: validate both suites on exact head, then improve personal milestone inputs and context.
+
+### 14.0 second slice — character-specific milestone drafts
+
+Base `efb369519988391e0f08c065b80aa3aed102167b` (PR #64, 2026-12-18 15:57 UTC); both push suites passed (50332395007, 50332395011). Show active character and level; isolate milestone drafts by profile ID using existing persistence. Preserve legacy shared draft in a collapsed read-only disclosure for manual copying, without assigning it to an arbitrary character. Synthetic browser assertions cover isolation, replacement and legacy preservation; CI pending. No formula changes, new services or real OCR claims. 13.1 remains omitted, not validated. Pages unverified. Next: verify both suites on exact PR head, then audit 14.1 constrained planning.
