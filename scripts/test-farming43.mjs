@@ -22,13 +22,16 @@ assert.equal(a.maps[0].netH,80);
 assert.equal(a.maps[1].netH,-50);
 assert.equal(api.fa43Aggregate([]).total.expH,null);
 assert.equal(api.fa43Aggregate(null).maps.length,0);
-const malicious={map:'<img onerror=1>',minutes:60,kills:0,exp:0,earned:0,spent:1};
+// Synthetic fixture must belong to the active character and have a valid session date.
+const malicious={map:'<img onerror=1>',minutes:60,kills:0,exp:0,earned:0,spent:1,profile:api.state.current,date:'2020-01-01'};
 api.wState().sessions=[malicious];
 for(const lang of ['en','es']){
  api.state.lang=lang;api.state.tab='records';api.render();
  const panel=api.fa43Panel([malicious]);
  assert.ok(panel.includes('&lt;img'));
  assert.ok(!panel.includes('<img'));
+ const otherPanel=api.fa43Panel([{...malicious,profile:'other-fixture'}]);
+ assert.ok(!otherPanel.includes('&lt;img'));
  assert.ok(panel.includes(lang==='en'?'Historical farming performance':'Rendimiento histórico de farmeo'));
 }
 console.log('4.3 farming analytics: 17 checks passed');

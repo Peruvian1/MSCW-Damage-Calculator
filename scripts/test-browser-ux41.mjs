@@ -342,6 +342,8 @@ try{
  await page.locator('#nav [data-tab="home"]').click();
  if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  await page.locator('.a80-tile[data-tab="records"]').click();
+ // Synthetic measured-session fixtures: weighted rates, profile isolation and negative net.
+ check(await page.evaluate(()=>{const id='fixture',row=(map,minutes,exp,earned,spent,profile=id)=>({map,minutes,exp,earned,spent,profile,kills:1,date:'2020-01-01'});const rows=[row('A',10,1000,0,100),row('A',50,2000,0,200),row('B',30,1000,500,0),row('C',1,999999,999999,0,'other')];const a=g135Rank(rows,id),b=g135Rank(rows,id,'netH'),c=g135Rank(rows,id,'minutes');return a.maps.length===2&&a.maps[0].name==='A'&&a.maps[0].expH===3000&&a.maps[0].netH===-300&&b.maps[0].name==='B'&&c.maps[0].minutes===60;}),'13.5 weighted measured ranking and profile isolation');
  await page.locator('[data-a80-action="timer-start"]').click();
  await page.locator('[data-a80-action="timer-pause"]').click();
  check(await page.locator('[data-a80-action="timer-resume"]').count()===1,'8.0 timer pause');
