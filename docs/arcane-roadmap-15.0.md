@@ -64,3 +64,7 @@ CI follow-up: general validation 50167483369 passed; browser run 50167483352 fai
 ### 13.4 sixth slice — proposal portability
 
 Base `e890a363d10342b666e18ab1355d9d3d444be284` (PR #60 merged 2026-12-18 00:57 UTC); both push suites passed (50196992430, 50196992224). Watchdog recovery: collapsed JSON download/paste import for current proposal only; strict class, slot, stat, finite bounds and duplicate validation before atomic replacement, with undo. Browser regression covers roundtrip, duplicate rejection and unchanged character. CI pending; no account sync, full history export or Pages claim. Next: both suites on exact head, then 13.5 measured farming comparisons if validated. 13.1 remains omitted, not validated.
+
+### 13.5 first slice — measured farming ranking
+
+Base `11849049f8ea2171642f82e0c7d56c943e34ee17` (PR #61); both push suites passed (50228533023, 50228533068). Reuse existing historical aggregation; scope to active character and rank by weighted EXP/h, net mesos/h or sample duration. Synthetic browser fixture covers weighting, negative net and profile isolation. No new measurements or formula changes. CI pending; next validate both suites on exact head, then refine measured comparison UX. 13.1 remains omitted, not validated. Pages unverified.
