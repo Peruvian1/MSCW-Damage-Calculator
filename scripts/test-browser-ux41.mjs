@@ -256,6 +256,20 @@ try{
  await page.locator('[data-world-action="restore-scenario-1"]').click();
  check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 earlier snapshot restored');
  check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 earlier snapshot preserves character');
+ await page.reload();
+ if(!(await page.locator('[data-world-action="save-scenario"]').isVisible())){
+  if(!(await page.locator('#nav').isVisible()))await page.locator('#ux-menu-toggle').click();
+  await page.locator('#nav details[data-ux-group="build"]').evaluate(e=>e.open=true);
+  await page.locator('#nav [data-tab="inventory"]').click();
+ }
+ check(await page.evaluate(()=>wInventoryScenarios().length)===2,'13.4 saved history survives reload');
+ await page.locator('[data-world-action="clear-items"]').click();
+ await page.locator('[data-world-action="restore-scenario"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+9')),'13.4 latest persisted proposal restored');
+ await page.locator('details').filter({has:page.locator('[data-world-action="restore-scenario-1"]')}).last().locator('summary').click();
+ await page.locator('[data-world-action="restore-scenario-1"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 earlier persisted proposal restored');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 reload and restore preserve character');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
@@ -306,6 +320,7 @@ try{
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'7.0 mobile gear no overflow');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
+ if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  check(await page.locator('.a80-tile').count()===6,'8.0 six onboarding tiles');
  await page.locator('[data-a80-action="assistant"]').click();
  check(await page.locator('#a80-out-assistant .gear-kpi').count()===3,'8.0 assistant damage context');
@@ -317,6 +332,7 @@ try{
  check(await page.locator('#a80-out-experiment').innerText().then(x=>x.includes('Experiment saved')),'8.0 experiment saved');
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
+ if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  await page.locator('.a80-tile[data-tab="records"]').click();
  await page.locator('[data-a80-action="timer-start"]').click();
  await page.locator('[data-a80-action="timer-pause"]').click();
@@ -330,6 +346,7 @@ try{
 
  await page.locator('#ux-menu-toggle').click();
  await page.locator('#nav [data-tab="home"]').click();
+ if(!(await page.locator('#g105-home-advanced').evaluate(e=>e.open)))await page.locator('#g105-home-advanced > summary').click();
  await page.locator('.a80-tile[data-tab="datacatalog"]').click();
  await page.locator('#a80-wiki-query').fill('Red Drake');
  await page.locator('#a80-wiki-kind').selectOption('monsters');
