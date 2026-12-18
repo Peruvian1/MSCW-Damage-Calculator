@@ -344,6 +344,11 @@ try{
  await page.locator('.a80-tile[data-tab="records"]').click();
  // Synthetic measured-session fixtures: weighted rates, profile isolation and negative net.
  check(await page.evaluate(()=>{const id='fixture',row=(map,minutes,exp,earned,spent,profile=id)=>({map,minutes,exp,earned,spent,profile,kills:1,date:'2020-01-01'});const rows=[row('A',10,1000,0,100),row('A',50,2000,0,200),row('B',30,1000,500,0),row('C',1,999999,999999,0,'other')];const a=g135Rank(rows,id),b=g135Rank(rows,id,'netH'),c=g135Rank(rows,id,'minutes');return a.maps.length===2&&a.maps[0].name==='A'&&a.maps[0].expH===3000&&a.maps[0].netH===-300&&b.maps[0].name==='B'&&c.maps[0].minutes===60;}),'13.5 weighted measured ranking and profile isolation');
+ // Synthetic fixed-clock period boundaries and empty-state recovery.
+ check(await page.evaluate(()=>{const id='period-fixture',now=Date.parse('2026-12-18T12:00:00Z'),row=(date,profile=id)=>({map:'A',minutes:60,exp:100,earned:0,spent:0,kills:1,date,profile});const rows=[row('2026-12-12'),row('2026-12-11'),row('2026-11-19'),row('2026-11-18'),row('2026-12-19'),row('2026-12-18','other')];return g135Rank(rows,id,'expH',7,now).total.count===1&&g135Rank(rows,id,'expH',30,now).total.count===3&&g135Rank(rows,id,'expH',0,now).total.count===4;}),'13.5 period boundaries and profile isolation');
+ await page.locator('#g135-days').selectOption('7');
+ check(await page.locator('#g135-days').inputValue()==='7','13.5 period selector retained');
+ await page.locator('#g135-days').selectOption('0');
  await page.locator('[data-a80-action="timer-start"]').click();
  await page.locator('[data-a80-action="timer-pause"]').click();
  check(await page.locator('[data-a80-action="timer-resume"]').count()===1,'8.0 timer pause');
