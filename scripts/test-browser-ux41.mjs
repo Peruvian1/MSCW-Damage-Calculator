@@ -213,6 +213,8 @@ try{
  await page.locator('#pp46-milestones').fill(level+', 1000000');
  await page.locator('[data-pp46="calc"]').click();
  check(await page.getByText('Estimated hours',{exact:true}).count()===1,'progression calculates milestone');
+ check(await page.locator('.g140-reason').count()===1,'14.0 milestone explanation visible');
+ check(await page.evaluate(()=>g140Reason({best:{m:{name:'Synthetic target'}}}).includes('Synthetic target')&&g140Reason({best:null}).includes('No recommendation')),'14.0 synthetic recommendation and no-target explanation');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile progression no overflow');
  await page.locator('#r70-progress-exp').fill('1000');
  await page.locator('#r70-progress-rate').fill('100');
