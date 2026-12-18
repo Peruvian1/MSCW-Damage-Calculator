@@ -270,6 +270,14 @@ try{
  await page.locator('[data-world-action="restore-scenario-1"]').click();
  check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 earlier persisted proposal restored');
  check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 reload and restore preserve character');
+ const portableInventory=await page.evaluate(()=>wInventoryExport());
+ check(await page.evaluate(raw=>{const before=JSON.stringify(wItems());const x=JSON.parse(raw);x.items.push(x.items[0]);try{wInventoryImport(JSON.stringify(x));return false;}catch{return JSON.stringify(wItems())===before;}},portableInventory),'13.4 duplicate import rejected atomically');
+ await page.locator('[data-world-action="clear-items"]').click();
+ await page.locator('details').filter({has:page.locator('#inventory-import')}).last().locator('summary').click();
+ await page.locator('#inventory-import').fill(portableInventory);
+ await page.locator('[data-world-action="import-inventory"]').click();
+ check(await page.locator('[data-vd61-edit="Gloves"] .vd61-stat-summary').innerText().then(t=>t.includes('+6')),'13.4 portable proposal restored');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===inventoryProfile,'13.4 import preserves character');
  await page.locator('[data-vd61-toggle="Gloves"]').uncheck();
  check(await page.locator('[data-vd61-copy]').isDisabled(),'6.1 exclusion disables empty transfer');
  await page.locator('[data-vd61-reset]').click();
