@@ -68,3 +68,7 @@ Base `e890a363d10342b666e18ab1355d9d3d444be284` (PR #60 merged 2026-12-18 00:57 
 ### 13.5 first slice — measured farming ranking
 
 Base `11849049f8ea2171642f82e0c7d56c943e34ee17` (PR #61); both push suites passed (50228533023, 50228533068). Reuse existing historical aggregation; scope to active character and rank by weighted EXP/h, net mesos/h or sample duration. Synthetic browser fixture covers weighting, negative net and profile isolation. No new measurements or formula changes. CI pending; next validate both suites on exact head, then refine measured comparison UX. 13.1 remains omitted, not validated. Pages unverified.
+
+### 13.5 second slice — measured period filter
+
+Base `88958139a9be4e65f0b6edf140c1c366ac307f2e` (PR #62); both push suites passed (50271198142, 50271198091). Reuse existing profile/date filter for all time, last 7 or 30 UTC calendar days. Keep selector visible with no complete sessions and restore keyboard focus after rerender. Synthetic fixed-clock browser regression covers inclusive boundaries, future exclusion and profile isolation; selector interaction added. CI pending. No formula changes or real performance claims. 13.1 remains omitted, not validated. Pages unverified. Next: validate exact PR head, then 14.0 planner audit and milestone UX.
