@@ -214,6 +214,8 @@ try{
  await page.locator('[data-pp46="calc"]').click();
  check(await page.getByText('Estimated hours',{exact:true}).count()===1,'progression calculates milestone');
  check(await page.locator('.g140-reason').count()===1,'14.0 milestone explanation visible');
+ check(await page.locator('.g140-context').count()===1,'14.0 active character context visible');
+ check(await page.evaluate(()=>{const c={raw:'legacy'};g140SaveDraft(c,'synthetic-a','70, 1000');g140SaveDraft(c,'synthetic-b','80, 2000');g140SaveDraft(c,'synthetic-a','71, 3000');return g140Draft(c,'synthetic-a')==='71, 3000'&&g140Draft(c,'synthetic-b')==='80, 2000'&&g140Draft(c,'synthetic-c')===''&&c.raw==='legacy';}),'14.0 synthetic profile draft isolation and legacy preservation');
  check(await page.evaluate(()=>g140Reason({best:{m:{name:'Synthetic target'}}}).includes('Synthetic target')&&g140Reason({best:null}).includes('No recommendation')),'14.0 synthetic recommendation and no-target explanation');
  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile progression no overflow');
  await page.locator('#r70-progress-exp').fill('1000');
