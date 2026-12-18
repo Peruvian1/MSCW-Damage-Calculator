@@ -642,13 +642,19 @@ function g126HTML(x){
 }
 document.addEventListener('click',e=>{if(state.tab==='progression'&&e.target.closest?.('[data-g126-run]'))$('g126-out').innerHTML=g126HTML(g126Plan(prof(),target(),wState().sessions,state.current,$('g126-budget').value,$('g126-exp').value));});
 document.addEventListener('input',e=>{if(state.tab==='progression'&&['g126-budget','g126-exp'].includes(e.target.id))$('g126-out').textContent='';});
+// 14.0: explain the existing modeled milestone recommendation.
+function g140Reason(row){
+ const best=row.best;
+ if(!best)return wL('No recommendation: no feasible target under current assumptions.','Sin recomendación: no hay objetivo viable con los supuestos actuales.');
+ return wL('Suggested target: ','Objetivo sugerido: ')+best.m.name+' · '+wL('Highest modeled EXP/h among eligible targets; not a measured rate.','Mayor EXP/h modelada entre objetivos elegibles; no es una tasa medida.');
+}
 function renderProgression46(){
  const p=prof(),c=pp46State(),o=aiOpts(aiConfig()),raw=typeof c.raw==='string'?c.raw:'',cfg=wCfg();let out='';
  try{
   const stages=pp46Parse(raw,p.level);
   if(stages.length){
    const result=pp46Route(p,stages,o,allMobs(),WORLD_DATA.maps,aiNum(aiConfig().minLv,30,1,200),wN(cfg.mpCast),wN(cfg.potionRestore));
-   out=aiPanel(wKPIs([[wL('Current level','Nivel actual'),p.level],[wL('Target level','Nivel objetivo'),stages.at(-1).level],[wL('Total EXP required','EXP total necesaria'),fmt(stages.reduce((n,x)=>n+x.exp,0))],[wL('Estimated hours','Horas estimadas'),aiFmt(result.total,2)]])+result.rows.map(row=>'<h3>LV '+row.from+' → '+row.to+' · '+fmt(row.exp)+' EXP</h3>'+aiHint(wL('Estimated stage hours: ','Horas estimadas de la etapa: ')+aiFmt(row.hours,2)+' · '+wL('Cumulative hours: ','Horas acumuladas: ')+aiFmt(row.cumulative,2))+(row.choices.length?aiTable([wL('Monster','Monstruo'),wL('Known maps','Mapas conocidos'),'EXP/h',wL('Hours','Horas'),'P(1 cast)','P(2 casts)',wL('MP potions/h','Pociones MP/h')],row.choices.map(x=>[x.m.name,x.maps.join(' / ')||wL('Unknown','Desconocido'),aiFmt(x.exp),aiFmt(x.hours,2),aiPct(x.one),aiPct(x.two),aiFmt(x.potions,2)])):aiHint(wL('No feasible target under current assumptions.','No hay objetivo viable con los supuestos actuales.')))).join(''));
+   out=aiPanel(wKPIs([[wL('Current level','Nivel actual'),p.level],[wL('Target level','Nivel objetivo'),stages.at(-1).level],[wL('Total EXP required','EXP total necesaria'),fmt(stages.reduce((n,x)=>n+x.exp,0))],[wL('Estimated hours','Horas estimadas'),aiFmt(result.total,2)]])+result.rows.map(row=>'<h3>LV '+row.from+' → '+row.to+' · '+fmt(row.exp)+' EXP</h3><p class="g140-reason">'+safe(g140Reason(row))+'</p>'+aiHint(wL('Estimated stage hours: ','Horas estimadas de la etapa: ')+aiFmt(row.hours,2)+' · '+wL('Cumulative hours: ','Horas acumuladas: ')+aiFmt(row.cumulative,2))+(row.choices.length?aiTable([wL('Monster','Monstruo'),wL('Known maps','Mapas conocidos'),'EXP/h',wL('Hours','Horas'),'P(1 cast)','P(2 casts)',wL('MP potions/h','Pociones MP/h')],row.choices.map(x=>[x.m.name,x.maps.join(' / ')||wL('Unknown','Desconocido'),aiFmt(x.exp),aiFmt(x.hours,2),aiPct(x.one),aiPct(x.two),aiFmt(x.potions,2)])):aiHint(wL('No feasible target under current assumptions.','No hay objetivo viable con los supuestos actuales.')))).join(''));
   }
  }catch(e){out=aiPanel('<p role="alert">'+safe(String(e.message||e))+'</p>');}
  return aiHeader(wL('Progression Planner','Planificador de progresión'),wL('Plan leveling milestones with estimated combat efficiency.','Planifica etapas de leveleo con eficiencia de combate estimada.'))+g126Panel()+
