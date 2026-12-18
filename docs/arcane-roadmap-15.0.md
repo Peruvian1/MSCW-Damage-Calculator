@@ -72,3 +72,7 @@ Base `11849049f8ea2171642f82e0c7d56c943e34ee17` (PR #61); both push suites passe
 ### 13.5 second slice — measured period filter
 
 Base `88958139a9be4e65f0b6edf140c1c366ac307f2e` (PR #62); both push suites passed (50271198142, 50271198091). Reuse existing profile/date filter for all time, last 7 or 30 UTC calendar days. Keep selector visible with no complete sessions and restore keyboard focus after rerender. Synthetic fixed-clock browser regression covers inclusive boundaries, future exclusion and profile isolation; selector interaction added. CI pending. No formula changes or real performance claims. 13.1 remains omitted, not validated. Pages unverified. Next: validate exact PR head, then 14.0 planner audit and milestone UX.
+
+### 14.0 first slice — explainable milestone target
+
+Base `5b8ad751daa243ab72cf39ecda646224784f224f` (PR #63, 2026-12-18 12:57 UTC); both push suites passed (50299996913, 50299996760). Reuse existing progression route and show bilingual recommendation rationale or no feasible target per milestone. No formula changes; modeled EXP/h is not measured. Synthetic browser assertions added; CI pending. 13.1 remains omitted, not validated. Pages unverified. Next: validate both suites on exact head, then improve personal milestone inputs and context.
