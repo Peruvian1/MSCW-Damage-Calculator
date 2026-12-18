@@ -20,11 +20,15 @@ assert.equal(new Set(b.items.map(x=>x.slot)).size,b.items.length);
 assert.throws(()=>api.mb45Parse(wrap([offers[0],offers[0]]),p));
 assert.throws(()=>api.mb45Parse(wrap([{...offers[0],price:-1}]),p));
 assert.throws(()=>api.mb45Parse(wrap([{...offers[0],delta:{unknown:5}}]),p));
-api.wState().marketBuild45=wrap([{...offers[0],name:'<img onerror=1>'}]);
+api.wState().marketBuild45=wrap([{...offers[0],name:'<img onerror=1>'},{...offers[5],name:'Synthetic high-level exclusion'}]);
 for(const lang of ['en','es']){
  api.state.lang=lang;api.state.tab='inventory';api.render();
  const panel=api.mb45Panel(p,m,1000000);
  assert.ok(panel.includes('&lt;img'));
  assert.ok(!panel.includes('<img'));
+ assert.ok(panel.includes('Synthetic high-level exclusion'));
+ assert.ok(panel.includes(lang==='en'?'Excluded by level':'Excluidas por nivel'));
+ assert.ok(panel.includes(lang==='en'?'other requirements remain unverified':'los demás requisitos siguen sin verificar'));
+ assert.ok(panel.includes('1 / 2'));
 }
 console.log('Market Build Planner regression checks passed');
