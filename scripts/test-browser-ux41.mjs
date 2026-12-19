@@ -602,6 +602,35 @@ try{
  check((await page.locator('.g144-age').innerText()).includes('3.1.0'),'14.4 patch reference shown');
  await page.evaluate(()=>{state.tab='world';wState().map='Dangerous Valley II';render();});
  check((await page.locator('#root').innerText()).includes('Red Drake respawns more slowly'),'14.4 patch-specific spawn note');
+ // Synthetic private account in a separate context. Reject all external network requests.
+ const copies=await browser.newPage({viewport:{width:390,height:844}});
+ await copies.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
+ await copies.goto(base);
+ copies.on('pageerror',e=>errors.push(e.message));
+ const fileText=await copies.evaluate(()=>{
+  state.tab='docs';render();return JSON.stringify(dp78Export());
+ });
+ await copies.locator('#a80-backup-file').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(fileText)});
+ await copies.locator('[data-a80-action="backup-preview"]').click();
+ await copies.locator('[data-a80-action="backup-restore"]').waitFor();
+ check((await copies.locator('#a80-out-backup').innerText()).includes('copy 1'),'14.5 preview labels duplicate names');
+ copies.once('dialog',d=>d.accept());
+ await copies.locator('[data-a80-action="backup-restore"]').click();
+ check(await copies.evaluate(()=>state.current==='starter'&&Object.keys(state.profiles).length===2),'14.5 preserves original and imports separate profile');
+ await copies.evaluate(()=>{
+  cmUser={id:'synthetic'};cmStatus='ready';cmState().title='Test';
+  const mock=cmBuildPayload(prof(),cmCfg(),cmUser.id,cmLocalKey());
+  const remote={...mock,id:'mock',title:'Other device',updated_at:'2026-12-10T00:00:00Z'};
+  window.__fakeWrites=0;
+  cmClient={from(){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:remote}),update(){window.__fakeWrites++;return this;}}}};
+  state.tab='cloudbuilds';render();
+ });
+ await copies.locator('[data-cm-action="save-build"]').click();
+ await copies.locator('#cm145-review').waitFor();
+ check((await copies.locator('#cm145-review').innerText()).includes('Other device'),'14.5 reviewed cloud difference visible');
+ await copies.locator('[data-cm-action="cancel-sync"]').click();
+ check(await copies.locator('#cm145-review').count()===0&&await copies.evaluate(()=>window.__fakeWrites===0),'14.5 cancel retains both versions');
+ await copies.close();
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}
