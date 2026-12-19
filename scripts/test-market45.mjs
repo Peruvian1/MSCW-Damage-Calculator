@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n').replace(/\nwInitShare\(\);\s*\nrender\(\);\s*$/,'\n');
 const setup='const nodes=new Map();const document={documentElement:{},querySelectorAll(){return []},getElementById:k=>{if(!nodes.has(k))nodes.set(k,{dataset:{},classList:{toggle(){}},innerHTML:"",textContent:""});return nodes.get(k)},addEventListener(){}};const window={addEventListener(){},scrollTo(){}};const localStorage={getItem(){return null},setItem(){}};';
-const api=new Function(setup+js+'\nreturn {mb45Parse,mb45Optimize,mb45Panel,baseProfile,findMob,state,render,wState};')();
+const api=new Function(setup+js+'\nreturn {mb45ManualAppend,mb45Parse,mb45Optimize,mb45Panel,baseProfile,findMob,state,render,wState};')();
 const p=api.baseProfile('il'),m=api.findMob('Red Drake'),original=JSON.stringify(p);
 const offers=[{id:'1',name:'A',slot:'Weapon',price:100000,minLevel:1,delta:{otherM:10}},{id:'2',name:'B',slot:'Weapon',price:200000,minLevel:1,delta:{otherM:30}},{id:'3',name:'C',slot:'Gloves',price:100000,minLevel:1,delta:{otherM:15}},{id:'4',name:'D',slot:'Overall',price:100000,minLevel:1,delta:{int:20}},{id:'5',name:'E',slot:'Bottom',price:100000,minLevel:1,delta:{int:10}},{id:'6',name:'F',slot:'Hat',price:1,minLevel:200,delta:{otherM:1000}}];
 const wrap=offers=>JSON.stringify({source:'manual',world:'Windia',offers});
@@ -31,4 +31,13 @@ for(const lang of ['en','es']){
  assert.ok(panel.includes(lang==='en'?'other requirements remain unverified':'los demás requisitos siguen sin verificar'));
  assert.ok(panel.includes('1 / 2'));
 }
+const manual=api.mb45ManualAppend('',p,offers[0],'Windia');
+const appended=api.mb45ManualAppend(manual,p,offers[1],'Windia');
+assert.equal(api.mb45Parse(appended,p).offers.length,2);
+assert.equal(new Set(api.mb45Parse(appended,p).offers.map(x=>x.id)).size,2);
+assert.throws(()=>api.mb45ManualAppend(manual,p,offers[1],'Zenith'));
+assert.throws(()=>api.mb45ManualAppend(manual,p,{...offers[1],price:NaN},'Windia'));
+assert.throws(()=>api.mb45ManualAppend(manual,p,{...offers[1],delta:{}},'Windia'));
+assert.ok(api.mb45Panel(p,m,1000000).includes('id="mb45-name"'));
+assert.equal(JSON.stringify(p),original);
 console.log('Market Build Planner regression checks passed');

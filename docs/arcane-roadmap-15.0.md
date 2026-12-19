@@ -86,3 +86,7 @@ PR #65 follow-up (2026-12-18): validation run 50343934998 failed at test-progres
 ### 14.1 first slice — explain offer eligibility
 
 Base `27428ccb3b810c6119dadbafb8fcb00e5c594f2d` (PR #65); both push suites passed. Existing multi-offer optimizer already enforces slot exclusivity, Overall conflicts and minimum level. Show excluded offer names and required levels, explicitly distinguish level-only checks from unverified requirements. Synthetic bilingual regression extended; CI pending. No formula changes or live prices. 13.1 omitted, not validated. Next: both suites on exact head, then verified catalog requirement linkage and manual offer UX. Pages unverified.
+
+### 14.1 second slice — manual offer entry (2026-12-19)
+
+Base `1a074a56b3632a8d992924dd2b97fa7dc1363f32`; both push suites passed (50396825693, 50396825740). Watchdog recovery: add bilingual manual offer fields and reuse existing parser and optimizer; preserve JSON import and reject mixing worlds or external-source lists. Synthetic regression assertions added; CI not yet verified. No formula or paid-service changes. 13.1 remains omitted, not validated. Next: both suites on exact PR head, browser interaction coverage and verified catalog requirements. Pages unverified.
