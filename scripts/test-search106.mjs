@@ -20,4 +20,4 @@ assert.equal(a.g106Context(a.baseProfile('assassin'),a.target()).stats,'W.ATK');
 const gear=a.ciSearch('cromi','item')[0];assert.ok(gear);
 a.ciJump('item',gear.id);assert.equal(a.state.tab,'datacatalog');assert.equal(a.diCfg().query,gear.id);assert.equal(a.diCfg().kind,'equipment');
 for(const lang of ['en','es']){a.state.lang=lang;a.state.tab='home';a.render();assert.ok(a.g106HomeContext().includes('data-tab="apopt"'));}
-assert.ok(/(?:10\.[67]|12\.0|13\.0)\.0 Beta/.test(html));console.log('10.6 universal search and character context passed');
+assert.ok(html.includes('<title>Arcane Lab 15.0.0 Beta |'));console.log('10.6 universal search and character context passed');

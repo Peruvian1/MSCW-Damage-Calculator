@@ -350,3 +350,63 @@ details[open]>summary .ux-nav-chevron{transform:none}
  html{scroll-padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 }
 @media print{#root>.g120-nav{display:none}}
+
+/* Arcane Lab 15 · fit the shortlist and current target in one desktop view. */
+.g150{background:linear-gradient(115deg,#182133,#131b2b 65%,#171f32);overflow-wrap:anywhere}
+.g150 .g120-head{margin:0 0 10px;gap:6px}
+.g150 .g120-head p{color:#b9c8de;font-size:13px}
+.g150-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;border-top:1px solid var(--stroke);padding-top:12px}
+.g150-grid>section,.g150-grid .g130-mob>span,.g150-grid .g132-picker input{min-width:0}
+.g150 .g135-heading,.g150 .g135-evaluate{margin:0;min-height:36px;align-items:center;display:flex;gap:4px}
+.g150-grid h2{font-size:16px}
+.g150 [data-g150-filter],.g150-maps button{cursor:pointer;border:1px solid #465776;background:#162134;color:#cbd9ee;border-radius:9px;font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:6px 10px}
+.g150 [data-g150-filter][aria-pressed=true]{background:#183e39;border-color:var(--mint);color:var(--mint)}
+.g150 [data-g150-filter][aria-pressed=true]::before{content:'✓ '}
+.g150 button:focus-visible{outline:2px solid #cbb7ff;outline-offset:2px}
+.g150 .g130-mob{align-items:center;border-radius:8px;line-height:1.35;min-height:55px}
+.g150 .g130-mob small{font-size:12px;margin-top:2px}
+.g150 .g130-mob:hover,.g150-maps button:hover,.g150 [data-g150-filter]:hover{background:#26364d}
+.g150-eval .g132-picker{flex-wrap:nowrap;margin:8px 0}
+.g150-eval .g132-picker label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.g150-eval .g132-picker button,.g150-eval .g132-picker input{min-height:44px}
+.g150 .g130-target{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.g150 .g130-target>div{display:flex;flex-direction:column;justify-content:center;gap:3px;background:#101929;border:1px solid #2b384f;padding:10px 12px}
+.g150 .g130-target strong{line-height:1.15;font-size:20px;font-variant-numeric:tabular-nums}
+.g150 .g130-target small,.g150-maps small,.g150 .g150-empty{font-size:12px;color:#bbcbe1}
+.g150 .g150-chance{justify-content:flex-end!important}
+.g150-chance>span{height:5px;display:block;background:#344663;border-radius:5px;margin-top:3px}
+.g150-chance i{height:100%;display:block;border-radius:5px;background:var(--mint)}
+.g150-chance:last-child i{background:#bda4ff}
+.g150-maps{display:grid;gap:4px}
+.g150-maps button{display:flex;align-items:center;justify-content:space-between;gap:5px;text-align:left;min-height:42px;color:#dfd6ff}
+.g150-maps small{display:block}
+.g150-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:12px;border-top:1px solid var(--stroke)}
+.g150-actions .button{font-size:13px;white-space:normal}
+@media(max-width:1120px){
+ .g150-grid{gap:12px}
+ .g150 .g135-heading h2{font-size:15px}
+ .g150 [data-g150-filter]{font-size:12px;padding:4px 7px}
+}
+@media(max-width:930px){
+ .g150-grid{grid-template-columns:minmax(0,1fr);gap:6px}
+ .g150 .g130-controls{margin:0}
+ .g150 .g130-controls .button{font-size:12px;padding:6px 9px;white-space:normal}
+ .g150-grid .g130-mob,.g150-grid .g130-mob.g135-top{padding:7px 8px;min-height:49px;margin-bottom:0}
+ .g150 .g130-list{padding:4px}
+ .g150 .g135-switch{margin:5px 0;padding:2px}
+ .g150-actions,.g150 .g130-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:5px}
+ .g150 .g135-evaluate{min-height:auto;margin:0}
+ .g150-grid .g132-picker{margin:5px 0}
+ .g150 .g130-target>div{padding:8px}
+ .g150 .g130-target strong,.g150 .g135-top strong{font-size:16px}
+}
+@media(max-width:930px){
+ .g150-eval{display:contents}
+ .g150-eval .g135-evaluate{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .g150-eval .g132-picker{grid-row:1;margin:0}
+ .g150-eval .g132-status:not(:empty){grid-row:2;margin:0}
+ .g150 .g130-target{margin:4px 0;scroll-margin-block:12px 78px}
+ .g150-grid{padding-top:8px}
+ .g150 .g135-heading{min-height:38px}
+ .g150 .g130-controls .button,.g150 .g150-actions .button{min-height:42px}
+}
