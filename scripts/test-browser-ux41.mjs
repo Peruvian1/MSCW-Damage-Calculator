@@ -203,6 +203,17 @@ try{
  check(await page.locator('#nav [data-tab="progression"]').isVisible(),'progression accessible in mobile menu');
  await page.locator('#nav [data-tab="progression"]').click();
  await page.locator('#pp46-milestones').waitFor();
+ const beforePreview=await page.evaluate(()=>JSON.stringify(prof()));
+ await page.locator('#g142 > summary').click();
+ await page.locator('#g142-main').fill('5');
+ await page.locator('[data-g142-run]').click();
+ check(await page.locator('#g142-out tbody tr').count()===2,'14.2 current and proposed cast chances');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===beforePreview,'14.2 no points applied');
+ await page.locator('#g142-second').fill('-1');
+ check(await page.locator('#g142-out').innerText()==='','14.2 edited scenario clears old values');
+ await page.locator('[data-g142-run]').click();
+ check(await page.locator('#g142-out').innerText().then(t=>t.includes('whole points')),'14.2 reject negative AP');
+ await page.locator('#g142 > summary').click();
  await page.locator('#g126-exp').fill('100000');
  await page.locator('#g126-budget').fill('1000');
  await page.locator('[data-g126-run]').click();
@@ -580,6 +591,17 @@ try{
  await page.locator('[data-g105="undo-link"]').click();
  check(await page.locator('#g105-advanced').evaluate(e=>e.open),'10.5 direct undo route');
  check(await page.locator('[data-s10-action="undo"]').isEnabled(),'10.5 existing undo available');
+ // Local synthetic community preview with the network blocked. No submission.
+ await page.evaluate(()=>{aiConfig();state.intel.log='400\n600';state.intel.mode='cast';state.tab='communityreports';render();});
+ page.once('dialog',dialog=>dialog.accept());
+ await page.locator('[data-g143-draft]').click();
+ check(await page.locator('#cm-value').inputValue()==='500'&&await page.locator('#cm-sample').inputValue()==='2','14.3 opt-in average and count');
+ check(await page.locator('#cm-evidence').inputValue()===''&&await page.locator('#cm-note').inputValue()==='[patch 3.1.0]','14.3 explicit evidence needed');
+ check(await page.locator('[data-cm-action="submit-report"]').isDisabled(),'14.3 logged out cannot submit');
+ await page.evaluate(()=>{state.tab='datacatalog';render();});
+ check((await page.locator('.g144-age').innerText()).includes('3.1.0'),'14.4 patch reference shown');
+ await page.evaluate(()=>{state.tab='world';wState().map='Dangerous Valley II';render();});
+ check((await page.locator('#root').innerText()).includes('Red Drake respawns more slowly'),'14.4 patch-specific spawn note');
  check(errors.length===0,'no page errors: '+errors.join(';'));
  console.log(JSON.stringify({checks,viewport:[1440,390],screenshots:4}));
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

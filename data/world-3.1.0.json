@@ -1,0 +1,585 @@
+{
+  "patch": "3.1.0",
+  "asOf": "2026-12-19",
+  "coverage": "starter subset; not complete",
+  "maps": [
+    {
+      "name": "Dangerous Valley II",
+      "monsters": [
+        "Red Drake",
+        "Copper Drake",
+        "Fire Boar"
+      ],
+      "points": null,
+      "note": "Pre-3.1.0 reference. Red Drake: 15 vs 17 reported spawn points; patch-specific count and timer require verification.",
+      "source": "https://planet-helper.com/gmsclassic/monsters/50-red-drake/",
+      "status": "community/client reference; not measured",
+      "patchNote": [
+        "Red Drake respawns more slowly.",
+        "Red Drake tarda más en reaparecer."
+      ],
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169"
+    },
+    {
+      "name": "Drake's Meal Table",
+      "monsters": [
+        "Cold Eye",
+        "Drake",
+        "Wild Kargo"
+      ],
+      "points": null,
+      "note": "Pre-3.1.0 reference. Reported total: 39 spawn points; listed Cold Eye 9, Drake 22 and Wild Kargo 7 sum to 38. Remaining point unspecified by this source.",
+      "source": "https://meowdb.com/msclassic/maps/010005090",
+      "status": "community/client reference; not measured",
+      "patchNote": [
+        "Spawn changes vary by monster. Wild Kargo respawns more slowly.",
+        "La aparición depende del monstruo. Wild Kargo tarda más en reaparecer."
+      ],
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169",
+      "previousPoints": 39
+    },
+    {
+      "name": "Wild Kargo's Area",
+      "monsters": [
+        "Wild Kargo",
+        "Cold Eye"
+      ],
+      "points": null,
+      "note": "Pre-3.1.0 reference. Faster Wild Kargo respawn reported in patch; actual timer unknown.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured",
+      "patchNote": [
+        "Wild Kargo respawns more slowly.",
+        "Wild Kargo tarda más en reaparecer."
+      ],
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169"
+    },
+    {
+      "name": "East Rocky Mountain VII",
+      "monsters": [
+        "Fire Boar",
+        "Copper Drake"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Monkey Swamp III",
+      "monsters": [
+        "Zombie Lupin"
+      ],
+      "points": null,
+      "note": "Pre-3.1.0 reference. Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured",
+      "patchNote": [
+        "Improved spawning. Exact timing is unknown.",
+        "Mejoró la aparición. El intervalo exacto se desconoce."
+      ],
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169"
+    },
+    {
+      "name": "Lorang and Clang",
+      "monsters": [
+        "Lorang",
+        "Clang"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Lorang Lorang Lorang",
+      "monsters": [
+        "Lorang",
+        "Tortie"
+      ],
+      "points": null,
+      "note": "Pre-3.1.0 reference. Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured",
+      "patchNote": [
+        "Improved spawning. Exact timing is unknown.",
+        "Mejoró la aparición. El intervalo exacto se desconoce."
+      ],
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169"
+    },
+    {
+      "name": "Sleepy Dungeon III",
+      "monsters": [
+        "Curse Eye",
+        "Lupin",
+        "Jr. Boogie 1"
+      ],
+      "points": null,
+      "note": "Reported monster types; variant identity not verified.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Sleepy Dungeon V",
+      "monsters": [
+        "Curse Eye",
+        "Lupin",
+        "Jr. Boogie 1"
+      ],
+      "points": null,
+      "note": "Reported monster types; variant identity not verified.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Remains <Tomb> II",
+      "monsters": [
+        "Skeledog",
+        "Mummydog"
+      ],
+      "points": null,
+      "note": "Hunting change in v3.0.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Decayed Tunnel II",
+      "monsters": [
+        "Zombie Lupin"
+      ],
+      "points": null,
+      "note": "Zombie Lupin spawn points reported 7 to 4.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Precipice of Darkness",
+      "monsters": [
+        "Zombie Lupin"
+      ],
+      "points": null,
+      "note": "Zombie Lupin spawn points reported 7 to 6.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "The King's Sandbar",
+      "monsters": [
+        "Clang",
+        "Lorang",
+        "King Clang (Core)"
+      ],
+      "points": null,
+      "note": "Boss map; not a normal farming recommendation.",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "The Dimlit Path",
+      "monsters": [
+        "Sporewood (The Road Home PQ)",
+        "Rotten Mushroom (The Road Home PQ)",
+        "Myewood (The Road Home PQ)"
+      ],
+      "points": null,
+      "note": "PQ; no normal spawn estimate.",
+      "source": "https://ms-classic.com/changelog/v3-0-0-dec-8",
+      "status": "community/client reference; not measured"
+    },
+    {
+      "name": "Lightless Hollow",
+      "monsters": [
+        "Rotten Mushroom (The Road Home PQ)",
+        "Myewood (The Road Home PQ)"
+      ],
+      "points": null,
+      "note": "The Road Home PQ. No measured spawn timer.",
+      "source": "https://ms-classic.com/changelog/v3-1-0-dec-16",
+      "status": "client reference; not measured"
+    }
+  ],
+  "drops": [
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-25",
+      "observedAt": "2026-12-12",
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169",
+      "rateChange": "lower"
+    },
+    {
+      "item": "Staff Magic Attack Scroll: Intermediate",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Flaming Feather",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Dragon Skin",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://ccplz.cc/monsters/red-drake"
+    },
+    {
+      "item": "Kumbi Throwing Stars",
+      "monster": "Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-31",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Kumbi Throwing Stars",
+      "monster": "Lupin",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-18",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Kumbi Throwing Stars",
+      "monster": "Fire Boar",
+      "rate": null,
+      "status": "unconfirmed legacy report",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "note": "Not listed in the current throwing-star report summary; absence is not proof of no drop.",
+      "comparisonSource": "https://meowdb.com/msclassic/item-db/use/throwing-stars"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Cold Eye",
+      "rate": null,
+      "status": "unconfirmed legacy report",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+      "note": "Not listed in the current throwing-star report summary; absence is not proof of no drop.",
+      "comparisonSource": "https://meowdb.com/msclassic/item-db/use/throwing-stars"
+    },
+    {
+      "item": "Icicle",
+      "monster": "Cold Eye",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-31",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Dagger Attack Scroll: Intermediate",
+      "monster": "Lupin",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Dagger Attack Scroll: Intermediate",
+      "monster": "Lorang",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Gloves Attack Scroll: Greater",
+      "monster": "Tortie",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Star Earrings",
+      "monster": "Zombie Lupin",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Diamond Ore",
+      "monster": "Fire Boar",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Diamond Ore",
+      "monster": "Red Drake",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Gloves Attack Scroll: Intermediate",
+      "monster": "Mushmom",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Claw Attack Scroll: Intermediate",
+      "monster": "Green Mushroom",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Claw Attack Scroll: Intermediate",
+      "monster": "Horny Mushroom",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Claw Attack Scroll: Intermediate",
+      "monster": "Zombie Mushroom",
+      "rate": null,
+      "status": "community reported; pre-patch association",
+      "source": "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting"
+    },
+    {
+      "item": "Firefly Earrings",
+      "monster": "Darkwood (The Road Home PQ)",
+      "rate": null,
+      "status": "patch reference",
+      "source": "https://metacw.com/cw-update"
+    },
+    {
+      "item": "Ilbi Throwing Stars",
+      "monster": "Mushmom",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-21",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Ilbi Throwing Stars",
+      "monster": "Taurospear",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-12",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Ilbi Throwing Stars",
+      "monster": "Rotten Mushmom",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-11-30",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Tauromacis",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-31",
+      "observedAt": "2026-12-12",
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169",
+      "rateChange": "lower"
+    },
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Commander Skeleton",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12",
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169",
+      "rateChange": "lower"
+    },
+    {
+      "item": "Steely Throwing Knives",
+      "monster": "Taurospear",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12",
+      "patchSource": "https://store.steampowered.com/news/app/216150/view/701036205622428169",
+      "rateChange": "lower"
+    },
+    {
+      "item": "Tobi Throwing Stars",
+      "monster": "Dark Stone Golem",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-05-25",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Tobi Throwing Stars",
+      "monster": "Wild Kargo",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Jr. Wraith",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-17",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Clang",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Mokbi Throwing Stars",
+      "monster": "Croco",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-12-09",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Wooden Top",
+      "monster": "Dark Axe Stump",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-17",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "item": "Wolbi Throwing Stars",
+      "monster": "Fire Boar",
+      "rate": null,
+      "status": "community reported",
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "reportedAt": "2026-04-17",
+      "observedAt": "2026-12-12"
+    }
+  ],
+  "sources": [
+    "https://ms-classic.com/changelog/v3-0-0-dec-8",
+    "https://maplelandhub.com/classic/en/guides/classic-level-30-50-hunting",
+    "https://ccplz.cc/monsters/red-drake",
+    "https://meowdb.com/msclassic/maps/010005090",
+    "https://metacw.com/cw-update",
+    "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+    "https://ms-classic.com/changelog/v3-1-0-dec-16",
+    "https://store.steampowered.com/news/app/216150/view/701036205622428169"
+  ],
+  "notes": [
+    "Drop rates are server-side and not supplied by the client changelog.",
+    "TOP/MID/BOT are user-defined measurements, not map geometry.",
+    "Spawn-point counts do not equal monsters per hour."
+  ],
+  "ammunition": [
+    {
+      "name": "Hwabi Throwing Stars",
+      "watk": 29,
+      "stack": 800,
+      "recharge": 2.5,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Ilbi Throwing Stars",
+      "watk": 27,
+      "stack": 800,
+      "recharge": 2.2,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Steely Throwing Knives",
+      "watk": 25,
+      "stack": 1000,
+      "recharge": 1.8,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Tobi Throwing Stars",
+      "watk": 23,
+      "stack": 1000,
+      "recharge": 1.5,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Icicle",
+      "watk": 21,
+      "stack": 800,
+      "recharge": 1.2,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Kumbi Throwing Stars",
+      "watk": 21,
+      "stack": 700,
+      "recharge": 1.2,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Mokbi Throwing Stars",
+      "watk": 19,
+      "stack": 700,
+      "recharge": 1,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Wooden Top",
+      "watk": 19,
+      "stack": 800,
+      "recharge": 1,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Snowball",
+      "watk": 17,
+      "stack": 800,
+      "recharge": 0.7,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Wolbi Throwing Stars",
+      "watk": 17,
+      "stack": 500,
+      "recharge": 0.7,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    },
+    {
+      "name": "Subi Throwing Stars",
+      "watk": 15,
+      "stack": 500,
+      "recharge": 0.5,
+      "source": "https://meowdb.com/msclassic/item-db/use/throwing-stars",
+      "observedAt": "2026-12-12"
+    }
+  ]
+}
