@@ -1,5 +1,5 @@
-const CACHE='arcane-lab-13.3-pwa-1';
-const ASSETS=['./','./index.html','./assets/ux-4.1.css','./assets/visual-4.2.css','./manifest.webmanifest','./icons/arcane.svg','./data/patch-3.0.0.json','./data/world-3.0.0.json','./data/history.json'];
+const CACHE='arcane-lab-14.4-v310';
+const ASSETS=['./','./index.html','./assets/ux-4.1.css','./assets/visual-4.2.css','./manifest.webmanifest','./icons/arcane.svg','./data/patch-3.1.0.json','./data/world-3.1.0.json','./data/history.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('arcane-lab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Never cache or serve offline responses to OAuth callback/query URLs or dynamic requests.

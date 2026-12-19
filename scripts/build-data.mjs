@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 const path=new URL('../index.html',import.meta.url);
-const data=JSON.parse(fs.readFileSync(new URL('../data/patch-3.0.0.json',import.meta.url),'utf8'));
+const data=JSON.parse(fs.readFileSync(new URL('../data/patch-3.1.0.json',import.meta.url),'utf8'));
 const marker=/\/\* BEGIN GENERATED PATCH DATA \*\/[\s\S]*?\/\* END GENERATED PATCH DATA \*\//;
 const html=fs.readFileSync(path,'utf8');
 if(!marker.test(html))throw Error('Patch data marker not found');
