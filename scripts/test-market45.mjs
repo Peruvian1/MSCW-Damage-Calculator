@@ -40,4 +40,34 @@ assert.throws(()=>api.mb45ManualAppend(manual,p,{...offers[1],price:NaN},'Windia
 assert.throws(()=>api.mb45ManualAppend(manual,p,{...offers[1],delta:{}},'Windia'));
 assert.ok(api.mb45Panel(p,m,1000000).includes('id="mb45-name"'));
 assert.equal(JSON.stringify(p),original);
+// Synthetic price/delta cases against the bundled catalog, never live market offers.
+const checkOffer=(name,patch={})=>({...offers[0],name,price:1,delta:{otherM:30},...patch});
+const optimize=(rows,p0=p,strict=false)=>api.mb45Optimize(p0,m,api.mb45Parse(wrap(rows),p0).offers,1000,strict);
+const fairy=checkOffer('  fAiRy   wAnD  '),steel=checkOffer('Steel Avarice',{id:'steel',requirements:{},job:'all'});
+assert.equal(optimize([fairy],p,true).eligible,1);
+assert.equal(optimize([fairy],{...p,level:39}).eligible,0);
+assert.equal(optimize([{...fairy,minLevel:99}]).eligible,0);
+assert.equal(optimize([{...fairy,slot:'Gloves'}]).eligible,0);
+assert.equal(optimize([steel]).eligible,0);
+assert.equal(optimize([steel],{...p,dex:200,luk:200}).eligible,0);
+assert.equal(optimize([{...fairy,delta:{luk:10,otherM:20}}],{...p,luk:29}).eligible,0);
+assert.equal(optimize([checkOffer('Wooden Wand')],{...p,int:19}).eligible,0);
+assert.equal(optimize([checkOffer('Wooden Wand')],p,true).eligible,0);
+assert.equal(optimize([checkOffer('Fairy Wand +1')],p,true).eligible,0);
+assert.equal(optimize([checkOffer('Fairy Wand +1')]).eligible,1);
+assert.equal(optimize([checkOffer('Bardiche')]).eligible,1,'legacy dex and str fields are not requirements');
+assert.equal(optimize([checkOffer('Work Gloves',{slot:'Gloves'})],p,true).eligible,1);
+const loss=checkOffer('Work Gloves',{id:'g',slot:'Gloves',delta:{luk:-1,otherM:10}});
+const mixed=optimize([fairy,loss],p,true);
+assert.equal(mixed.failedTotals,1);
+assert.deepEqual(mixed.plans[2].items.map(x=>x.id),['1']);
+assert.equal(optimize([fairy,loss],{...p,luk:31},true).plans[2].items.length,2);
+assert.equal(JSON.stringify(p),original);
+api.wState().marketBuild45=wrap([steel]);
+for(const lang of ['en','es']){
+ api.state.lang=lang;
+ const html=api.mb45Panel(p,m,1000);
+ assert.ok(html.includes(lang==='en'?'Class thief':'Clase thief'));
+ assert.ok(html.includes('LUK ≥ 85'));
+}
 console.log('Market Build Planner regression checks passed');

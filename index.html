@@ -850,8 +850,37 @@ function mb45Parse(raw,p){
  }
  return {source:data.source,world:data.world,offers,observedAt:typeof data.observedAt==='string'&&Number.isFinite(Date.parse(data.observedAt))?new Date(data.observedAt).toISOString():null};
 }
-function mb45Optimize(p,m,offers,budget){
- const groups=MB45_SLOTS.map(slot=>offers.filter(x=>x.slot===slot&&x.minLevel<=p.level)).filter(g=>g.length);
+// Only exact, unambiguous names in the bundled catalog supply requirements.
+// Imported prices, names and stat differences never supply trusted class or stat rules.
+function mb45Catalog(name){
+ const norm=v=>String(v).trim().replace(/\s+/g,' ').toLowerCase(),key=norm(name);
+ const matches=PATCH_DATA.equipment.filter(x=>norm(x.name)===key);
+ return matches.length===1?matches[0]:null;
+}
+function mb45Slot(item){
+ if(!item)return '';
+ if(MB45_SLOTS.includes(item.type))return item.type;
+ return ['Claw','Wand','Staff','Spear','Polearm','1H Axe','2H Axe','1H Blunt Weapon','2H Blunt Weapon'].includes(item.type)?'Weapon':'';
+}
+function mb45Check(p,offer){
+ const item=mb45Catalog(offer.name),slot=mb45Slot(item);
+ const level=Math.max(offer.minLevel,Number.isFinite(item?.level)?item.level:1);
+ const status=item?ed52Eligibility(item,p):'unknown';
+ const reasons=[];
+ if(level>p.level)reasons.push(wL('Level ','Nivel ')+level);
+ if(slot&&slot!==offer.slot)reasons.push(wL('Slot ','Ranura ')+slot);
+ if(item&&item.job&&!['unknown','all',ed52Group(p)].includes(item.job))reasons.push(wL('Class ','Clase ')+item.job);
+ for(const [k,v] of Object.entries(item?.requirements||{})){
+  if(Number.isFinite(v)&&Number(p[k])<v)reasons.push(k.toUpperCase()+' ≥ '+v);
+ }
+ const blocked=!!reasons.length||status==='blocked';
+ return {item,offer,level,reasons,blocked,known:!blocked&&!!slot&&status==='known'};
+}
+function mb45Optimize(p,m,offers,budget,knownOnly=false){
+ const checks=offers.map(x=>mb45Check(p,x)),catalog=new Map();
+ const allowed=checks.filter(c=>!c.blocked&&(!knownOnly||c.known)).map(c=>{if(c.item)catalog.set(c.offer,c.item);return c.offer;});
+ const groups=MB45_SLOTS.map(slot=>allowed.filter(x=>x.slot===slot)).filter(g=>g.length);
+ let failedTotals=0;
  const combinations=groups.reduce((n,g)=>n*(g.length+1),1);
  if(combinations>20000)throw Error(wL('Too many combinations (limit 20,000). Narrow the candidate list.','Demasiadas combinaciones (límite 20,000). Reduce la lista de candidatos.'));
  const baseline=compute(p,m).avgEffective,limits=[Math.floor(budget/4),Math.floor(budget/2),budget],plans=limits.map(limit=>({limit,cost:0,damage:baseline,items:[]}));
@@ -859,7 +888,10 @@ function mb45Optimize(p,m,offers,budget){
   if(cost>budget)return;
   if(i===groups.length){
    const changes=items.flatMap(x=>Object.entries(x.delta).map(([stat,delta])=>({stat,delta,cost:0})));
-   const damage=compute(wEquipDelta(p,changes).q,m).avgEffective;
+   const q=wEquipDelta(p,changes).q;
+   // A replacement may remove a required attribute. Never count a gain to unlock itself.
+   if(items.some(x=>catalog.has(x)&&ed52Eligibility(catalog.get(x),q)==='blocked')){failedTotals++;return;}
+   const damage=compute(q,m).avgEffective;
    for(const b of plans)if(cost<=b.limit&&(damage>b.damage+1e-9||Math.abs(damage-b.damage)<=1e-9&&cost<b.cost)){b.cost=cost;b.damage=damage;b.items=items.slice();}
    return;
   }
@@ -869,7 +901,7 @@ function mb45Optimize(p,m,offers,budget){
    visit(i+1,cost+x.price,[...items,x]);
   }
  }
- visit(0,0,[]);return {baseline,plans,combinations,eligible:groups.reduce((n,g)=>n+g.length,0)};
+ visit(0,0,[]);return {baseline,plans,combinations,eligible:allowed.length,checks,failedTotals};
 }
 function mb45ManualAppend(raw,p,offer,world){
  const data=raw.trim()?mb45Parse(raw,p):{source:'manual',world,offers:[]};
@@ -878,34 +910,87 @@ function mb45ManualAppend(raw,p,offer,world){
  data.offers.push({...offer,id:'manual-'+i});
  const next=JSON.stringify(data,null,2);mb45Parse(next,p);return next;
 }
-function mb45ManualPanel(p){
- return '<div class="field"><label for="mb45-world">'+wL('World','Mundo')+'</label><select id="mb45-world"><option>Windia</option><option>Zenith</option></select><label for="mb45-name">'+wL('Item name','Nombre del objeto')+'</label><input id="mb45-name" maxlength="120"><label for="mb45-slot">'+wL('Slot','Ranura')+'</label><select id="mb45-slot">'+MB45_SLOTS.map(x=>'<option>'+safe(x)+'</option>').join('')+'</select><label for="mb45-price">'+wL('Price (mesos)','Precio (mesos)')+'</label><input id="mb45-price" type="number" min="0" max="1000000000000" step="1"><label for="mb45-level">'+wL('Required level','Nivel requerido')+'</label><input id="mb45-level" type="number" min="1" max="200" step="1"><fieldset><legend>'+wL('Net stat changes (leave unused blank)','Cambios netos de atributos (deja vacíos los demás)')+'</legend>'+activeGearFields(p).map(([k,label])=>'<label for="mb45-stat-'+safe(k)+'">'+safe(label)+'</label><input id="mb45-stat-'+safe(k)+'" type="number" min="-10000" max="10000" step="any">').join('')+'</fieldset><button type="button" class="button" data-mb45="add">'+wL('Add manual offer','Agregar oferta manual')+'</button><p id="mb45-error" role="alert"></p></div>';
+function mb45ManualPanel(p,world){
+ const field=(id,label,control)=>'<div class="field"><label for="mb45-'+id+'">'+safe(label)+'</label>'+control+'</div>';
+ const number=(id,label,range)=>field(id,label,'<input id="mb45-'+id+'" type="number" '+range+'>');
+ const select=(id,label,values,current)=>field(id,label,'<select id="mb45-'+id+'">'+values.map(x=>'<option '+(x===current?'selected':'')+'>'+safe(x)+'</option>').join('')+'</select>');
+ return wFields(field('name',wL('Item name','Nombre del objeto'),'<input id="mb45-name" list="mb45-catalog" maxlength="120" autocomplete="off"><datalist id="mb45-catalog">'+PATCH_DATA.equipment.map(x=>'<option value="'+safe(x.name)+'"></option>').join('')+'</datalist>')+
+  select('world',wL('World','Mundo'),['Windia','Zenith'],world)+select('slot',wL('Slot','Ranura'),MB45_SLOTS)+
+  number('price',wL('Price (mesos)','Precio (mesos)'),'min="0" max="1000000000000" step="1"')+number('level',wL('Required level','Nivel requerido'),'min="1" max="200" step="1"'))+
+  '<div id="mb45-match" role="status"></div><fieldset style="min-width:0;border:1px solid var(--stroke);border-radius:10px"><legend>'+wL('Net changes vs current gear','Cambios netos respecto al equipo actual')+'</legend>'+
+  wFields(activeGearFields(p).map(([k,label])=>number('stat-'+k,label,'min="-10000" max="10000" step="any"')).join(''))+'</fieldset>'+
+  '<button type="button" class="button primary" data-mb45="add">'+wL('Add manual offer','Agregar oferta manual')+'</button><p id="mb45-error" role="alert"></p>';
+}
+function mb45Summary(p,data,result){
+ const tooHigh=result.checks.filter(x=>x.level>p.level);
+ const notes=result.checks.map(c=>[c.offer.name,c.blocked?c.reasons.join(' · '):c.known?wL('Known checks passed','Cumple requisitos conocidos'):wL('Incomplete data','Datos incompletos'),c.item?.name||'—']);
+ return '<div id="mb45-review" tabindex="-1" role="status">'+aiHint(fmt(result.eligible)+' / '+fmt(data.offers.length)+' '+wL('offers considered. Checks use the current character and final totals. For partial matches, other requirements remain unverified.','ofertas consideradas. Se revisan el personaje actual y los totales finales. Con datos parciales, los demás requisitos siguen sin verificar.'))+
+  (tooHigh.length?aiTable([wL('Excluded by level','Excluidas por nivel'),wL('Required level','Nivel requerido')],tooHigh.map(x=>[x.offer.name,fmt(x.level)])):'')+
+  aiTable([wL('Offer','Oferta'),wL('Requirements','Requisitos'),wL('Catalog match','Coincidencia en catálogo')],notes)+
+  (result.failedTotals?aiHint(wL('Combinations excluded after stat changes: ','Combinaciones descartadas por cambios de atributos: ')+fmt(result.failedTotals)):'')+'</div>';
 }
 function mb45Panel(p,m,budget){
  const raw=typeof wState().marketBuild45==='string'?wState().marketBuild45:'';
- let body='';
+ const strict=wState().mb45KnownOnly===true;
+ let body='',world='Windia',error=false;
  if(raw.trim())try{
-  const data=mb45Parse(raw,p),result=mb45Optimize(p,m,data.offers,budget),best=result.plans[2];
-  body=aiHint(wL('Level check only: ','Solo se comprueba el nivel: ')+fmt(result.eligible)+' / '+fmt(data.offers.length)+' '+wL('offers pass; other requirements remain unverified.','ofertas cumplen; los demás requisitos siguen sin verificar.'))+aiTable([wL('Excluded by level','Excluidas por nivel'),wL('Required level','Nivel requerido')],data.offers.filter(x=>x.minLevel>p.level).map(x=>[x.name,fmt(x.minLevel)]))+wKPIs([[wL('World','Mundo'),data.world],[wL('Eligible offers','Ofertas elegibles'),fmt(result.eligible)],[wL('Purchase cost','Costo de compra'),fmt(best.cost)],[wL('Effective damage gain','Aumento de daño efectivo'),aiFmt(best.damage-result.baseline,1)]])+aiHint(wL('Imported source: ','Fuente importada: ')+data.source+' · '+(data.observedAt||wL('Date unknown','Fecha desconocida')))+aiTable([wL('Budget','Presupuesto'),wL('Spend','Gasto'),wL('Damage','Daño'),wL('Selected offers','Ofertas seleccionadas')],result.plans.map(b=>[fmt(b.limit),fmt(b.cost),aiFmt(b.damage,1),b.items.map(x=>x.name+' ('+x.slot+')').join(' / ')||'—']))+aiTable([wL('Selected item','Objeto elegido'),wL('Slot','Ranura'),wL('Price','Precio'),wL('Net stat changes','Cambios netos')],best.items.map(x=>[x.name,x.slot,fmt(x.price),Object.entries(x.delta).map(([k,v])=>k+': '+(v>0?'+':'')+v).join(', ')]));
- }catch(e){body='<p role="alert">'+safe(String(e.message||e))+'</p>';}
+  const data=mb45Parse(raw,p);world=data.world;
+  const result=mb45Optimize(p,m,data.offers,budget,strict),best=result.plans[2];
+  body=mb45Summary(p,data,result)+wKPIs([[wL('World','Mundo'),data.world],[wL('Eligible offers','Ofertas elegibles'),fmt(result.eligible)],[wL('Purchase cost','Costo de compra'),fmt(best.cost)],[wL('Effective damage gain','Aumento de daño efectivo'),aiFmt(best.damage-result.baseline,1)]])+aiHint(wL('Imported source: ','Fuente importada: ')+data.source+' · '+(data.observedAt||wL('Date unknown','Fecha desconocida')))+aiTable([wL('Budget','Presupuesto'),wL('Spend','Gasto'),wL('Damage','Daño'),wL('Selected offers','Ofertas seleccionadas')],result.plans.map(b=>[fmt(b.limit),fmt(b.cost),aiFmt(b.damage,1),b.items.map(x=>x.name+' ('+x.slot+')').join(' / ')||'—']))+aiTable([wL('Selected item','Objeto elegido'),wL('Slot','Ranura'),wL('Price','Precio'),wL('Net stat changes','Cambios netos')],best.items.map(x=>[x.name,x.slot,fmt(x.price),Object.entries(x.delta).map(([k,v])=>k+': '+(v>0?'+':'')+v).join(', ')]));
+ }catch(e){error=true;body='<p role="alert">'+safe(String(e.message||e))+'</p>';}
  const example={source:'manual',world:'Windia',offers:[{id:'example-1',name:'Example (not a market quote)',slot:'Weapon',price:100000,minLevel:1,delta:{[activeGearFields(p)[0][0]]:5}}]};
- return aiPanel('<h2>'+wL('Market Build Planner','Planificador de build de mercado')+'</h2>'+aiHint(wL('Paste normalized JSON offers with actual asking prices and NET stat changes vs this character’s current equipment. Check all class/stat requirements and slot compatibility before importing.','Pega ofertas JSON normalizadas con precios de compra y cambios NETOS respecto al equipo actual del personaje. Verifica requisitos de clase/stats y compatibilidad de ranuras antes de importar.'))+mb45ManualPanel(p)+'<div class="field"><label for="mb45-import">'+wL('Offer import (JSON)','Importación de ofertas (JSON)')+'</label><textarea id="mb45-import" maxlength="64000" rows="6" style="width:100%;resize:vertical" placeholder="'+safe(JSON.stringify(example))+'">'+safe(raw)+'</textarea></div><button type="button" class="button primary" data-mb45="calculate">'+wL('Optimize imported offers','Optimizar ofertas importadas')+'</button> <button type="button" class="button" data-mb45="clear">'+wL('Clear import','Limpiar importación')+'</button><details><summary>'+wL('Example format (fictional)','Ejemplo de formato (ficticio)')+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(JSON.stringify(example,null,2))+'</pre></details>'+body+aiHint(wL('Uses the budget above; finds the best modeled effective damage among imported candidates at 25%, 50% and 100% of that budget. One replacement per slot; Overall excludes Top and Bottom. Gross purchase cost; no assumed resale. No live price connection or verified availability yet. Recompute net deltas when the active build changes.','Usa el presupuesto de arriba; busca el mejor daño efectivo modelado entre los candidatos importados al 25%, 50% y 100% de ese presupuesto. Un reemplazo por ranura; Overall excluye Top y Bottom. Costo bruto de compra, sin reventa supuesta. Aún sin conexión a precios en vivo ni disponibilidad verificada. Recalcula los cambios netos si cambia la build activa.'))+'<p><a href="https://cozy.markets/developers" target="_blank" rel="noopener noreferrer">Cozy Markets API</a> · <a href="https://stallwise.app/api" target="_blank" rel="noopener noreferrer">Stallwise API</a></p>');
+ return aiPanel('<h2 id="mb45-title" tabindex="-1">'+wL('Compare gear offers','Comparar ofertas de equipo')+'</h2>'+
+  aiHint(p.name+' · '+m.name+' · '+fmt(budget)+' mesos')+
+  aiHint(wL('Pick an exact catalog name to fill its slot and level, or enter a custom item. Enter only differences, including losses.','Elige un nombre del catálogo para completar ranura y nivel o ingresa otro objeto. Escribe solo las diferencias, incluidas las pérdidas.'))+
+  mb45ManualPanel(p,world)+
+  '<label><input type="checkbox" id="mb45-known" '+(strict?'checked':'')+'> '+wL('Only include catalog items with known level, class and stat requirements','Incluir solo objetos del catálogo con nivel, clase y requisitos de atributos conocidos')+'</label>'+
+  '<div id="mb45-results">'+body+'</div><details id="mb45-json" '+(error?'open':'')+'><summary>'+wL('Edit or import offers (JSON)','Editar o importar ofertas (JSON)')+'</summary><div class="field"><label for="mb45-import">'+wL('Offer list','Lista de ofertas')+'</label><textarea id="mb45-import" maxlength="64000" rows="6" style="width:100%;resize:vertical" placeholder="'+safe(JSON.stringify(example))+'">'+safe(raw)+'</textarea></div><button type="button" class="button primary" data-mb45="calculate">'+wL('Recalculate','Recalcular')+'</button> <button type="button" class="button" data-mb45="clear">'+wL('Clear list','Limpiar lista')+'</button><details><summary>'+wL('Example format (fictional)','Ejemplo de formato (ficticio)')+'</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">'+safe(JSON.stringify(example,null,2))+'</pre></details></details>'+
+  aiHint(wL('Uses 25%, 50% and 100% of the budget above. One item per slot. Overall excludes Top and Bottom. Check branch, gender and weapon/shield compatibility separately. Recheck differences after changing builds. Manual prices only.','Usa el 25%, 50% y 100% del presupuesto anterior. Una pieza por ranura. Overall excluye Top y Bottom. Revisa rama, género y compatibilidad de arma y escudo por separado. Revisa las diferencias si cambias de build. Precios ingresados manualmente.')));
 }
-document.addEventListener('input',e=>{if(e.target.id==='mb45-import'){wState().marketBuild45=String(e.target.value).slice(0,64000);persist();}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mb45]');if(!b)return;if(b.dataset.mb45==='add'){
- try{
- const p=prof(),val=id=>String($(id)?.value??'').trim(),num=id=>val(id)===''?NaN:Number(val(id));
- const delta=Object.fromEntries(activeGearFields(p).filter(([k])=>val('mb45-stat-'+k)!=='').map(([k])=>[k,num('mb45-stat-'+k)]));
- wState().marketBuild45=mb45ManualAppend(val('mb45-import'),p,{name:val('mb45-name'),slot:val('mb45-slot'),price:num('mb45-price'),minLevel:num('mb45-level'),delta},val('mb45-world'));
- }catch(e){$('mb45-error').textContent=String(e.message||e);return;}
- }else if(b.dataset.mb45==='clear')wState().marketBuild45='';else wState().marketBuild45=String($('mb45-import')?.value||'').slice(0,64000);persist();render();});
+document.addEventListener('input',e=>{
+ if(e.target.id==='mb45-import'){
+  wState().marketBuild45=String(e.target.value).slice(0,64000);persist();
+  $('mb45-results').textContent=wL('Recalculate to update results.','Recalcula para actualizar los resultados.');
+ }
+ if(e.target.id!=='mb45-name')return;
+ const item=mb45Catalog(e.target.value),slot=mb45Slot(item);
+ const note=$('mb45-match');
+ if(!item){note.textContent=e.target.value.trim()?wL('No exact catalog match. Check the slot and level.','Sin coincidencia exacta. Revisa la ranura y el nivel.'):'';return;}
+ if(slot)$('mb45-slot').value=slot;
+ if(Number.isFinite(item.level))$('mb45-level').value=item.level;
+ const req=Object.entries(item.requirements||{}).map(([k,v])=>k.toUpperCase()+' ≥ '+v);
+ note.innerHTML=aiHint([item.name,item.job||wL('Class unknown','Clase desconocida'),...req].join(' · '))+(item.source?wSource(item.source):'');
+});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='mb45-known')return;
+ wState().mb45KnownOnly=e.target.checked;persist();
+ const container=document.createElement('div');
+ container.innerHTML=mb45Panel(prof(),target(),wN(wCfg().budget));
+ $('mb45-results').innerHTML=container.querySelector('#mb45-results').innerHTML;
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-mb45]');if(!b)return;
+ const action=b.dataset.mb45;
+ if(action==='jump'){$('mb45-title').focus();$('mb45-title').scrollIntoView({block:'start'});return;}
+ if(action==='add'){
+  try{
+   const p=prof(),val=id=>String($(id)?.value??'').trim(),num=id=>val(id)===''?NaN:Number(val(id));
+   const delta=Object.fromEntries(activeGearFields(p).filter(([k])=>val('mb45-stat-'+k)!=='').map(([k])=>[k,num('mb45-stat-'+k)]));
+   const next=mb45ManualAppend(val('mb45-import'),p,{name:val('mb45-name'),slot:val('mb45-slot'),price:num('mb45-price'),minLevel:num('mb45-level'),delta},val('mb45-world'));
+   wState().marketBuild45=next;
+  }catch(e){$('mb45-error').textContent=String(e.message||e);return;}
+ }else if(action==='clear')wState().marketBuild45='';
+ else wState().marketBuild45=String($('mb45-import')?.value||'').slice(0,64000);
+ persist();render();($('mb45-review')||$('mb45-name')).focus();
+});
 
 
 /* 5.2: equipment reference browser; unknown requirements remain unknown. */
 function ed52State(){const w=wState();if(!w.equipment52||typeof w.equipment52!=='object'||Array.isArray(w.equipment52))w.equipment52={};return w.equipment52;}
+function ed52Group(p){return {il:'mage',fp:'mage',cleric:'mage',assassin:'thief',bandit:'thief',hunter:'bowman',xbow:'bowman',fighter:'warrior',page:'warrior',spearman:'warrior'}[p.job];}
 function ed52Eligibility(x,p){
  if(Number.isFinite(x.level)&&p.level<x.level)return 'blocked';
- const group={il:'mage',fp:'mage',cleric:'mage',assassin:'thief',bandit:'thief',hunter:'bowman',xbow:'bowman',fighter:'warrior',page:'warrior',spearman:'warrior'}[p.job];
+ const group=ed52Group(p);
  if(x.job&&x.job!=='unknown'&&x.job!=='all'&&x.job!==group)return 'blocked';
  if(x.requirements&&Object.entries(x.requirements).some(([k,v])=>Number.isFinite(v)&&Number(p[k])<v))return 'blocked';
  if(!Number.isFinite(x.level)||!x.job||x.job==='unknown'||!x.requirements)return 'unknown';
@@ -967,10 +1052,11 @@ document.addEventListener('click',e=>{
 
 function renderWorldEquip(){const p=prof(),c=wCfg(),items=wItems(),out=wEquipDelta(p,items),m=target(),a=compute(p,m),b=compute(out.q,m),best=wBest(p,m,items,wN(c.budget)),slots=vd61Slots;
  return aiHeader(wL('Equipment builder','Constructor de equipamiento'),wL('Build a proposed upgrade inventory without double-counting your current equipment.','Construye un inventario de mejoras propuestas sin duplicar tu equipo actual.'))+
+ '<button type="button" class="button" data-mb45="jump">'+wL('Compare gear offers','Comparar ofertas de equipo')+'</button>'+
  vd61Panel(p,m,items)+
  aiPanel(wFields(wSelect('slot',wL('Equipment slot','Ranura'),slots.map(x=>[x,x]))+wText('equipName',wL('Item / upgrade name','Nombre del objeto / mejora'))+wSelect('equipStat',wL('Stat','Atributo'),activeGearFields(p))+wField('equipDelta',wL('Net stat change vs current item','Cambio neto vs objeto actual'),-10000,10000)+wField('equipCost',wL('Net cost (mesos)','Costo neto (mesos)')))+wButton('item',wL('Add / replace slot stat','Agregar / reemplazar atributo'))+aiHint(wL('Enter differences, including negatives, not full item stats. One row per slot/stat. Assign the cost once per item. No automatic level/stat requirement enforcement.','Introduce diferencias, incluso negativas, no stats completos. Una fila por ranura/atributo. Asigna el costo una sola vez por objeto. Sin validación automática de requisitos.')))+
  aiPanel('<h3>'+wL('All proposed slots','Todas las ranuras propuestas')+'</h3>'+wKPIs([[wL('Current avg damage','Daño promedio actual'),fmt(a.avg)],[wL('Proposed avg damage','Daño promedio propuesto'),fmt(b.avg)],[wL('Net cost','Costo neto'),fmt(out.cost)]])+wButton('apply',wL('Copy to Gear Lab draft','Copiar al borrador Gear Lab'))+wButton('clear-items',wL('Clear proposed inventory','Limpiar inventario propuesto'))+'<button type="button" class="button" data-world-action="undo-items" '+(wInventoryCanUndo()?'':'disabled')+'>'+wL('Undo last inventory change','Deshacer último cambio de inventario')+'</button>'+wButton('save-scenario',wL('Save proposal snapshot','Guardar propuesta'))+wButton('restore-scenario',wL('Restore latest snapshot','Recuperar última propuesta'))+(wInventoryScenarios().length>1?'<details><summary>'+wL('Earlier proposals','Propuestas anteriores')+'</summary>'+wInventoryScenarios().slice(1).map((x,i)=>wButton('restore-scenario-'+(i+1),wL('Restore proposal ','Recuperar propuesta ')+(i+2)+' · '+x.items.length+' '+wL('changes','cambios'))).join('')+'</details>':'')+aiHint(wL('Local saved proposals: ','Propuestas guardadas localmente: ')+wInventoryScenarios().length)+'<details><summary>'+wL('Import / export proposal','Importar / exportar propuesta')+'</summary>'+wButton('export-inventory',wL('Download proposal JSON','Descargar propuesta JSON'))+'<label for="inventory-import">'+wL('Paste proposal JSON','Pegar JSON de propuesta')+'</label><textarea id="inventory-import" maxlength="16000"></textarea>'+aiHint(wL('Import replaces the current proposal only; undo is available.','Importar reemplaza solo la propuesta actual; puedes deshacer.'))+wButton('import-inventory',wL('Replace proposal from JSON','Reemplazar propuesta desde JSON'))+'</details>'+
- '<h3>'+wL('Budget optimizer','Optimizador por presupuesto')+'</h3>'+wFields(wField('budget',wL('Available mesos','Mesos disponibles')))+wButton('calc',wL('Calculate','Calcular'))+wKPIs([[wL('Best average damage','Mejor daño promedio'),fmt(best.damage)],[wL('Cost','Costo'),fmt(best.cost)],[wL('Selected slots','Ranuras seleccionadas'),String(new Set(best.items.map(x=>x.slot)).size)]])+aiHint([...new Set(best.items.map(x=>x.slot+': '+x.name))].join(' · ')||'—')+wButton('apply-best',wL('Copy budget build to Gear Lab','Copiar build de presupuesto a Gear Lab'))+aiHint(wL('Tests combinations of your proposed slots only, not the full game catalog.','Evalúa combinaciones de tus ranuras propuestas, no todo el catálogo del juego.')))+ed52Panel(p)+bi44Panel(p,m,items,wN(c.budget))+mb45Panel(p,m,wN(c.budget));}
+ '<h3>'+wL('Budget optimizer','Optimizador por presupuesto')+'</h3>'+wFields(wField('budget',wL('Available mesos','Mesos disponibles')))+wButton('calc',wL('Calculate','Calcular'))+wKPIs([[wL('Best average damage','Mejor daño promedio'),fmt(best.damage)],[wL('Cost','Costo'),fmt(best.cost)],[wL('Selected slots','Ranuras seleccionadas'),String(new Set(best.items.map(x=>x.slot)).size)]])+aiHint([...new Set(best.items.map(x=>x.slot+': '+x.name))].join(' · ')||'—')+wButton('apply-best',wL('Copy budget build to Gear Lab','Copiar build de presupuesto a Gear Lab'))+aiHint(wL('Tests combinations of your proposed slots only, not the full game catalog.','Evalúa combinaciones de tus ranuras propuestas, no todo el catálogo del juego.')))+mb45Panel(p,m,wN(c.budget))+bi44Panel(p,m,items,wN(c.budget))+ed52Panel(p);}
 function wScroll(c){
  const groups=[[wI(c.s10,10),.1,wI(c.g10,100),wN(c.c10)],[wI(c.s60,10),.6,wI(c.g60,100),wN(c.c60)],[wI(c.s100,10),1,wI(c.g100,100),wN(c.c100)]];
  const slots=groups.reduce((a,x)=>a+x[0],0);if(slots>10||slots===0)return null;

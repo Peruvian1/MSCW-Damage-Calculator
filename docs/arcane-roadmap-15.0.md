@@ -90,3 +90,9 @@ Base `27428ccb3b810c6119dadbafb8fcb00e5c594f2d` (PR #65); both push suites passe
 ### 14.1 second slice — manual offer entry (2026-12-19)
 
 Base `1a074a56b3632a8d992924dd2b97fa7dc1363f32`; both push suites passed (50396825693, 50396825740). Watchdog recovery: add bilingual manual offer fields and reuse existing parser and optimizer; preserve JSON import and reject mixing worlds or external-source lists. Synthetic regression assertions added; CI not yet verified. No formula or paid-service changes. 13.1 remains omitted, not validated. Next: both suites on exact PR head, browser interaction coverage and verified catalog requirements. Pages unverified.
+
+### 14.1 catalog checks and manual entry coverage (2026-12-19)
+
+PR #67 landed at 4efd8c19. Both push suites passed (50457115785, 50457115819), as did its Pages deployment. The separate scheduled patch detector flagged a newer v3.1.0 link. Review it under 14.4 before moving the detector baseline.
+
+The offer planner uses unambiguous catalog names, the stricter of both minimum levels, explicit job groups, slot and stat requirements. Check the active profile first and reject combinations that lose required stats. Custom items and partial records are marked for review and can be filtered out. Branch, gender, equip order, weapon/shield compatibility and live availability remain unverified. A shortcut reaches the planner. JSON editing is optional. Synthetic regressions cover invalid offers, world isolation, known-only filtering and unchanged character data. Local validation passed all 45 commands. Browser results depend on CI because this workspace lacks the Chromium executable. Next, verify both suites on this PR and add a combined AP/SP preview for supported skills. The 13.1 exclusion stands.
