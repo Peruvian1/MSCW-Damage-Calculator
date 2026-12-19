@@ -41,3 +41,17 @@ assert.throws(()=>a.dp78Profile({...p,skill:'constructor'}));
 assert.throws(()=>a.dp78Stage(JSON.stringify({...b,sessions:[{...b.sessions[0],minutes:-1}]})));
 for(const lang of ['en','es'])for(const tab of ['home','datacatalog','combatlog','combat','records','communityrank','docs']){a.state.lang=lang;a.state.tab=tab;a.render();}
 assert.ok(/(?:8\.[01]|9\.0|(?:10\.[0567]|12\.0|13\.0))\.0 Beta/.test(html));console.log('Arcane Lab 7.1–8.0 regression checks passed');
+
+const backupApi=new Function(setup+js+'\nreturn {dp78Stage,dp78Merge,g145Conflicts,g145RestorePreview,dp78Export,state};')();
+const portable=backupApi.dp78Export(),copy=structuredClone(portable.profiles[0]);
+copy.id='second';portable.profiles.push(copy);
+const restore=backupApi.dp78Stage(JSON.stringify(portable)),local=backupApi.state;
+const restored=backupApi.dp78Merge(local,restore,321);
+assert.equal(backupApi.g145Conflicts(local,restore).size,2);
+assert.equal(new Set(Object.values(restored.profiles).map(x=>x.name)).size,3);
+assert.equal(restored.profiles['restore-321-0'].name,local.profiles.starter.name+' · copy 1');
+assert.equal(restored.profiles['restore-321-1'].name,local.profiles.starter.name+' · copy 2');
+assert.equal(restored.current,local.current);assert.equal(restore.profiles[0].profile.name,local.profiles.starter.name);
+assert.ok(backupApi.g145RestorePreview(local,restore).includes('copy 2'));
+assert.throws(()=>backupApi.dp78Stage(JSON.stringify({...portable,sessions:[{...b.sessions[0],date:'2026-02-31'}]})));
+console.log('14.5 duplicate backup names and invalid dates passed');

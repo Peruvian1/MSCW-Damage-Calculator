@@ -1225,7 +1225,7 @@ function wImportBuild(raw){
  if(!data||typeof data!=='object'||data.format!=='arcane-build-1'||!data.profile||typeof data.profile!=='object'||Array.isArray(data.profile)||!Object.hasOwn(JOBS,data.profile.job))throw invalid();
  const src=data.profile,p=baseProfile(src.job,wL('Shared build','Build compartida'));
  for(const [k,v] of Object.entries(p)){const val=src[k];if(k==='name'||k==='apAnchor'||k==='targetOverride'||k==='dataPatch'||k==='job')continue;
- if(typeof v==='number'&&typeof val==='number'&&Number.isFinite(val))p[k]=clamp(val,0,1e6);else if(typeof v==='boolean'&&typeof val==='boolean')p[k]=val;else if(typeof v==='string'&&typeof val==='string')p[k]=val.slice(0,120);}
+ if(typeof v==='number'&&typeof val==='number'&&Number.isFinite(val))p[k]=clamp(val,['manualBonus','targetBonus'].includes(k)?-100:0,1e6);else if(typeof v==='boolean'&&typeof val==='boolean')p[k]=val;else if(typeof v==='string'&&typeof val==='string')p[k]=val.slice(0,120);}
  if(!Object.hasOwn(SKILLS,p.skill)||!skillOptions(p.job).some(([k])=>k===p.skill)){p.skill=JOBS[p.job].skill;p.skillPower=SKILLS[p.skill].power;p.skillLevel=SKILLS[p.skill].max;}
  p.level=clamp(Math.floor(p.level),1,200);p.skillLevel=clamp(Math.floor(p.skillLevel),1,SKILLS[p.skill].max);if(p.elemOverride!=='auto'&&(!Number.isFinite(Number(p.elemOverride))||Number(p.elemOverride)<0||Number(p.elemOverride)>2))p.elemOverride='auto';p.apAnchor=null;return normalizedProfile(p);
 }
@@ -1552,7 +1552,7 @@ function cmState(){if(!state.community||typeof state.community!=='object'||Array
 function cmCfg(){return {...CM_DEFAULT,...cmState()};}
 function cmText(v,n){return String(v??'').trim().slice(0,n);}
 function cmConfigValid(c){return !!c&&typeof c.url==='string'&&/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(c.url)&&typeof c.publishableKey==='string'&&/^sb_publishable_[A-Za-z0-9_-]{10,}$/.test(c.publishableKey);}
-function cmResetData(){a4Reset();cmBuilds=[];cmPublic=[];cmReports=[];cmMine=[];cmPending=[];cmRanks=[];cmReputation=[];cmMod=false;}
+function cmResetData(){cm145Pending=null;cm145Notice='';a4Reset();cmBuilds=[];cmPublic=[];cmReports=[];cmMine=[];cmPending=[];cmRanks=[];cmReputation=[];cmMod=false;}
 function cmSafeRender(){if(['home','community','cloudbuilds','communityreports','communityrank','communitymod','players','market','admin'].includes(state.tab))render();}
 function cmSetSession(user){cmGeneration++;if(cmUser?.id!==user?.id){for(const k of ['title','alias','subject','target','evidence','note','reviewReason','playerName','playerBio','marketAlias','marketItem','marketNote'])delete cmState()[k];cmState().visibility='private';cmState().playerVisibility='private';}cmUser=user||null;cmResetData();cmSafeRender();}
 async function cmInit(){
@@ -1642,7 +1642,93 @@ document.addEventListener('input',e=>{const k=e.target.dataset?.cb54Key;if(['job
 document.addEventListener('change',e=>{const k=e.target.dataset?.cb54Key;if(['job','metric'].includes(k)){cb54State()[k]=String(e.target.value).slice(0,100);persist();}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-cb54-run]'))render();});
 
-function renderCmBuilds(){return cmHeader(cmL('Cloud builds','Builds en la nube'),cmL('Explicitly save the active build, or import a separate local copy.','Guarda explícitamente la build activa o importa una copia local independiente.'))+aiPanel(ciFields(cmInput('title',cmL('Cloud build title','Título cloud'),100)+cmSelect('visibility',cmL('Visibility','Visibilidad'),[['private',cmL('Private','Privada')],['public',cmL('Public','Pública')]]))+cmBtn('save-build',cmL('Save / update active build','Guardar / actualizar build activa'),!cmEnabled(true))+cmBtn('load-builds',cmL('Refresh builds','Actualizar builds'),!cmEnabled())+aiHint(cmL('No automatic sync or overwrite of local builds. A public build is user-generated and not certified. Anonymous visitors cannot read owner UUIDs or internal sync keys from the builds API. Signed-in users may still read those identifiers on public builds. Do not put personal data in the title. Re-saving the same profile on this device replaces its cloud version; other devices import a separate copy.','Sin sincronización automática ni sobreescritura de builds locales. Una build pública es contenido de usuario no certificado. Los visitantes sin sesión no pueden leer UUID de propietarios ni claves internas de sincronización en la API de builds. Los usuarios con sesión aún pueden leer esos identificadores en builds públicas. No incluyas datos personales en el título. Guardar el mismo perfil en este dispositivo reemplaza su versión cloud; otros dispositivos importan una copia.'))+'<h3>'+cmL('My builds','Mis builds')+'</h3>'+cmBuildTable(cmBuilds,true)+'<h3>'+cmL('Public builds','Builds públicas')+'</h3>'+cmBuildTable(cmPublic,false))+cb54Panel()+co66Panel();}
+// Keep pending account data out of local storage and backups. The server's update
+// timestamp guards the write even when two devices review the same revision.
+let cm145Pending=null,cm145Notice='';
+function cm145Changes(local,remote){
+ const a=local.build?.profile||{},b=remote.build?.profile||{};
+ const rows=[['title',local.title,remote.title],['visibility',local.visibility,remote.visibility]];
+ for(const key of Object.keys(baseProfile(prof().job))){
+  if(!['name','apAnchor','targetOverride','targetName'].includes(key))rows.push([key,a[key],b[key]]);
+ }
+ return rows.filter(([,l,r])=>l!==r);
+}
+function cm145Review(){
+ const d=cm145Pending;
+ if(!d||d.profile!==state.current||d.generation!==cmGeneration||d.local.owner_id!==cmUser?.id)return cm145Notice?aiHint(cm145Notice):'';
+ const rows=cm145Changes(d.local,d.remote);
+ return '<section class="dash-panel" id="cm145-review" tabindex="-1" aria-live="polite"><h2>'+cmL('Review before replacing','Revisa antes de reemplazar')+'</h2>'+
+  aiHint(cmL('Cloud version saved at ','Versión en la nube guardada el ')+d.remote.updated_at)+
+  aiTable([cmL('Changed field','Campo modificado'),cmL('Local','Local'),cmL('Cloud','Nube')],rows.map(([k,l,r])=>[k,l??'—',r??'—']))+
+  cmBtn('cancel-sync',cmL('Leave both unchanged','Conservar ambas sin cambios'))+' '+
+  cmBtn('copy-cloud',cmL('Import cloud as a separate profile','Importar nube como perfil separado'))+' '+
+  cmBtn('replace-cloud',cmL('Replace this cloud version','Reemplazar esta versión en la nube'))+'</section>';
+}
+function cm145Same(a,b){
+ return a.title===b.title&&a.visibility===b.visibility&&diStable(a.build)===diStable(b.build);
+}
+async function cm145Write(db,local,remote){
+ const values={title:local.title,visibility:local.visibility,build:local.build};
+ const result=remote?await db.from('arcane_builds').update(values).eq('owner_id',local.owner_id).eq('id',remote.id).eq('client_key',local.client_key).eq('updated_at',remote.updated_at).select('id,updated_at'):
+  await db.from('arcane_builds').insert(local).select('id,updated_at');
+ if(result.error&&result.error.code!=='23505')throw result.error;
+ if(result.error||!Array.isArray(result.data)||result.data.length!==1||!result.data[0]?.updated_at)
+  throw Error(cmL('Cloud copy changed or is unavailable. Refresh and review it again.','La copia cambió o no está disponible. Actualiza y vuelve a revisarla.'));
+ return result.data[0];
+}
+async function cm145Save(action,db,c,generation){
+ const user=cmAuth(),profile=state.current;
+ if(action==='cancel-sync'){cm145Pending=null;cm145Notice=cmL('No changes saved.','Sin cambios guardados.');return false;}
+ const local=cmBuildPayload(prof(),c,user.id,cmLocalKey());
+ const current=()=>generation===cmGeneration&&user.id===cmUser?.id&&state.current===profile&&state.tab==='cloudbuilds';
+ let remote=null;
+ if(action==='save-build'){
+  cm145Pending=null;cm145Notice='';
+  remote=await cmResult(db.from('arcane_builds').select('id,title,visibility,build,updated_at').eq('owner_id',user.id).eq('client_key',local.client_key).maybeSingle());
+  if(!current())return false;
+  if(remote){
+   if(cm145Same(local,remote)){cm145Notice=cmL('Already in sync.','Ya está sincronizada.');return false;}
+   if(!remote.id||!remote.updated_at)throw Error(cmL('Cloud version unavailable.','Versión en la nube no disponible.'));
+   cm145Pending={local,remote,profile,generation};return false;
+  }
+ }else{
+  const d=cm145Pending;cm145Pending=null;
+  if(!d||!current()||d.generation!==generation||d.profile!==profile||d.local.owner_id!==user.id||d.local.client_key!==local.client_key||!cm145Same(local,d.local))
+   throw Error(cmL('The build or account changed. Review again.','Cambió la build o la cuenta. Vuelve a revisar.'));
+  remote=d.remote;
+  if(action==='copy-cloud'){
+   if(Object.keys(state.profiles).length>=100)throw Error(cmL('Local profile limit reached.','Límite de perfiles alcanzado.'));
+   const q=wImportBuild(JSON.stringify(remote.build));q.name=cmText(remote.title,80)+cmL(' · cloud copy',' · copia de la nube');
+   const id='copy-'+Date.now()+'-'+Math.random().toString(36).slice(2,9);
+   state.profiles[id]=q;
+   if(!persist()){delete state.profiles[id];throw Error(cmL('Local storage unavailable.','Almacenamiento local no disponible.'));}
+   cm145Notice=cmL('Cloud snapshot imported as a separate local profile.','Se importó la versión revisada como perfil local separado.');return false;
+  }
+  if(action!=='replace-cloud')return false;
+ }
+ if(!current()||!cm145Same(local,cmBuildPayload(prof(),cmCfg(),user.id,cmLocalKey())))return false;
+ if(local.visibility==='public'&&!confirm(cmL('Publish this build publicly?','¿Publicar esta build?')))return false;
+ const saved=await cm145Write(db,local,remote);
+ if(!current())return false;
+ cm145Notice=cmL('Saved in the cloud at ','Guardada en la nube el ')+saved.updated_at;
+ return true;
+}
+function g145Conflicts(current,b){
+ const names=new Set(Object.values(current.profiles).map(x=>diKey(x.name))),renames=new Map();
+ for(const x of b.profiles){
+  let name=x.profile.name,i=1;
+  while(names.has(diKey(name)))name=x.profile.name.slice(0,100)+cmL(' · copy ',' · copia ')+i++;
+  names.add(diKey(name));if(name!==x.profile.name)renames.set(x.id,name);
+ }
+ return renames;
+}
+function g145RestorePreview(current,b){
+ const names=g145Conflicts(current,b);
+ return names.size?aiHint(cmL('Matching names get separate copies. Current profiles stay unchanged.','Los nombres repetidos se importan como copias. Los perfiles actuales se conservan.'))+
+  aiTable([cmL('Backup','Respaldo'),cmL('New name','Nombre nuevo')],b.profiles.filter(x=>names.has(x.id)).map(x=>[x.profile.name,names.get(x.id)])):'';
+}
+
+function renderCmBuilds(){return cmHeader(cmL('Cloud builds','Builds en la nube'),cmL('Explicitly save the active build, or import a separate local copy.','Guarda explícitamente la build activa o importa una copia local independiente.'))+cm145Review()+aiPanel(ciFields(cmInput('title',cmL('Cloud build title','Título cloud'),100)+cmSelect('visibility',cmL('Visibility','Visibilidad'),[['private',cmL('Private','Privada')],['public',cmL('Public','Pública')]]))+cmBtn('save-build',cmL('Save / update active build','Guardar / actualizar build activa'),!cmEnabled(true))+cmBtn('load-builds',cmL('Refresh builds','Actualizar builds'),!cmEnabled())+aiHint(cmL('No automatic sync or overwrite of local builds. A public build is user-generated and not certified. Anonymous visitors cannot read owner UUIDs or internal sync keys from the builds API. Signed-in users may still read those identifiers on public builds. Do not put personal data in the title. Review differences before replacing a cloud copy. You can also keep both versions.','Sin sincronización automática ni sobreescritura de builds locales. Una build pública es contenido de usuario no certificado. Los visitantes sin sesión no pueden leer UUID de propietarios ni claves internas de sincronización en la API de builds. Los usuarios con sesión aún pueden leer esos identificadores en builds públicas. No incluyas datos personales en el título. Revisa las diferencias antes de reemplazar una copia en la nube. También puedes conservar ambas versiones.'))+'<h3>'+cmL('My builds','Mis builds')+'</h3>'+cmBuildTable(cmBuilds,true)+'<h3>'+cmL('Public builds','Builds públicas')+'</h3>'+cmBuildTable(cmPublic,false))+cb54Panel()+co66Panel();}
 
 /* 6.2: local evidence index over the existing approved report feed. */
 let ck62Filter={kind:'all',world:'all',query:'',min:1};
@@ -1724,7 +1810,11 @@ async function cmAction(k,id=''){
   if(k==='a4-activity'&&cmStatus!=='ready'){cmStatus='idle';await cmInit();}const db=cmRequire(),c=cmCfg();if(k.startsWith('a4-')){await a4Action(k,id,db,c,generation);return;}
   if(k==='signin'){await cmResult(db.auth.signInWithOAuth({provider:'discord',options:{redirectTo:location.origin+location.pathname}}));return;}
   if(k==='signout'){await cmResult(db.auth.signOut());cmSetSession(null);return;}
-  if(k==='save-build'){const user=cmAuth(),row=cmBuildPayload(prof(),c,user.id,cmLocalKey());if(row.visibility==='public'&&typeof confirm==='function'&&!confirm(cmL('Publish this build publicly?','¿Publicar esta build?')))return;const found=await cmResult(db.from('arcane_builds').select('id').eq('owner_id',user.id).eq('client_key',row.client_key).maybeSingle());if(found)await cmResult(db.from('arcane_builds').update({title:row.title,visibility:row.visibility,build:row.build}).eq('id',found.id));else await cmResult(db.from('arcane_builds').insert(row));k='load-builds';}
+  if(['save-build','replace-cloud','copy-cloud','cancel-sync'].includes(k)){
+   if(!await cm145Save(k,db,c,generation))return;
+   k='load-builds';
+  }
+  if(k==='load-builds'||k==='delete-build')cm145Pending=null;
   if(k==='delete-build'){cmAuth();if(typeof confirm==='function'&&!confirm(cmL('Delete cloud build?','¿Eliminar build cloud?')))return;await cmResult(db.from('arcane_builds').delete().eq('id',id));k='load-builds';}
   if(k==='load-builds'){const publicRows=await cmResult(db.from('arcane_builds').select('id,title,visibility,build,updated_at').eq('visibility','public').order('updated_at',{ascending:false}).limit(100));const mine=cmUser?await cmResult(db.from('arcane_builds').select('id,title,visibility,build,updated_at').eq('owner_id',cmUser.id).order('updated_at',{ascending:false}).limit(100)):[];if(generation===cmGeneration){cmPublic=publicRows;cmBuilds=mine;}}
   if(k==='import-own'||k==='import-public'){const row=(k==='import-own'?cmBuilds:cmPublic).find(x=>x.id===id);if(!row)throw Error('Build not found');const p=wImportBuild(JSON.stringify(row.build));p.name=cmText(row.title,80)+' · cloud copy';const localId='cloud-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);state.profiles[localId]=p;state.current=localId;state.tab='sim';}
@@ -1734,7 +1824,10 @@ async function cmAction(k,id=''){
   if(k==='load-ranks'){const world=cmText(c.filterWorld,60),subject=cmText(c.filterSubject,160),target=cmText(c.filterTarget,120);if(!world||!subject||!target||!['damage','farming'].includes(c.ranking))throw Error(cmL('Complete all ranking filters.','Completa todos los filtros del ranking.'));let rq=db.from('arcane_reports').select('*').eq('status','approved').eq('kind',c.ranking).eq('world',world).eq('subject',subject).eq('target',target).gte('sample_size',Math.floor(clamp(Number(c.rankSample)||1,1,1e6)));if(['7','30'].includes(c.rankDays))rq=rq.gte('created_at',new Date(Date.now()-Number(c.rankDays)*86400000).toISOString());const rows=await cmResult(rq.order('value',{ascending:false}).limit(50));const ids=[...new Set(rows.map(x=>x.owner_id))];const rep=ids.length?await cmResult(db.from('arcane_reputation').select('owner_id,approved_count').in('owner_id',ids)):[];if(generation===cmGeneration){cmRanks=rows;cmReputation=rep;}}
   if(k==='approve'||k==='reject'){cmAuth();const reason=cmText(c.reviewReason,500);if(!reason)throw Error(cmL('Enter a review reason.','Introduce motivo de revisión.'));await cmResult(db.rpc('arcane_review_report',{p_id:id,p_decision:k==='approve'?'approved':'rejected',p_reason:reason}));k='load-moderation';}
   if(k==='load-moderation'){cmAuth();const isMod=await cmResult(db.rpc('arcane_is_moderator'));const rows=isMod?await cmResult(db.from('arcane_reports').select('*').eq('status','pending').order('created_at',{ascending:true}).limit(100)):[];if(generation===cmGeneration){cmMod=isMod===true;cmPending=rows;}}
- }catch(e){cmError=String(e.message||e).slice(0,300);}finally{cmBusy=false;persist();if(state.tab==='sim')render();else cmSafeRender();}
+ }catch(e){if(generation===cmGeneration)cmError=String(e.message||e).slice(0,300);}finally{
+  cmBusy=false;persist();if(state.tab==='sim')render();else cmSafeRender();
+  if(k==='save-build'&&cm145Pending)$('cm145-review')?.focus?.();
+ }
 }
 function cmStore(e){const k=e.target.dataset?.cmKey;if(Object.hasOwn(CM_DEFAULT,k)){cmState()[k]=String(e.target.value).slice(0,k==='evidence'?1000:['note','reviewReason','playerBio','marketNote'].includes(k)?500:160);persist();}}
 document.addEventListener('input',cmStore);document.addEventListener('change',cmStore);
@@ -2189,14 +2282,14 @@ function dp78Stage(raw){
  if(typeof raw!=='string'||raw.length>2000000)throw Error('Invalid backup size');
  const b=JSON.parse(raw);if(!diObj(b)||b.format!=='arcane-portable-1'||!Array.isArray(b.profiles)||!b.profiles.length||b.profiles.length>100||!Array.isArray(b.sessions)||b.sessions.length>10000||!Array.isArray(b.analytics)||b.analytics.length>500)throw Error('Invalid backup');
  const seen=new Set(),profiles=b.profiles.map(x=>{if(!diObj(x)||!diStr(x.id,120)||seen.has(x.id))throw Error('Invalid profile ID');seen.add(x.id);return {id:x.id,profile:dp78Profile(x.profile)};});
- const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'));
+ const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'))&&new Date(x+'T00:00:00Z').toISOString().slice(0,10)===x;
  const sessions=b.sessions.map(x=>{if(!diObj(x)||!date(x.date)||typeof x.map!=='string'||x.map.length>120||!['minutes','kills','exp','earned','spent'].every(k=>r70Number(x[k])!==null)||x.minutes<=0)throw Error('Invalid session');return {date:x.date,map:x.map,profile:seen.has(x.profile)?x.profile:null,minutes:x.minutes,kills:x.kills,exp:x.exp,earned:x.earned,spent:x.spent};});
  const analytics=b.analytics.map(x=>{if(!diObj(x)||!seen.has(x.profile)||typeof x.at!=='string'||!Number.isFinite(Date.parse(x.at))||!diStr(x.scenario,3000)||!Object.hasOwn(JOBS,x.job)||!Object.hasOwn(SKILLS,x.skill)||r70Number(x.damage)===null||!Number.isInteger(x.level)||x.level<1||x.level>200||!diStr(x.patch,50)||typeof x.target!=='string'||x.target.length>120)throw Error('Invalid snapshot');return {profile:x.profile,at:new Date(x.at).toISOString(),name:String(x.name||'').slice(0,100),job:x.job,skill:x.skill,level:x.level,target:x.target,scenario:x.scenario,patch:x.patch,damage:x.damage};});
  const v=b.preferences||{};return {profiles,sessions,analytics,preferences:{lang:v.lang==='es'?'es':'en',compact:v.compact===true,favorites:Array.isArray(v.favorites)?[...new Set(v.favorites.filter(k=>typeof k==='string'&&k!=='home'&&ciEntries().some(x=>x[0]===k)))].slice(0,8):[]}};
 }
 function dp78Merge(current,b,nonce,restorePrefs=false){
- const w=current.worldLab||{},map=new Map(),profiles={...current.profiles};
- for(const [i,x] of b.profiles.entries()){let id='restore-'+nonce+'-'+i;while(Object.hasOwn(profiles,id))id+='x';map.set(x.id,id);profiles[id]=x.profile;}
+ const w=current.worldLab||{},map=new Map(),profiles={...current.profiles},names=g145Conflicts(current,b);
+ for(const [i,x] of b.profiles.entries()){let id='restore-'+nonce+'-'+i;while(Object.hasOwn(profiles,id))id+='x';map.set(x.id,id);profiles[id]={...x.profile,name:names.get(x.id)||x.profile.name};}
  const sessions=[...(w.sessions||[]),...b.sessions.map(x=>({...x,profile:map.get(x.profile)||null}))],analytics=[...(w.analytics63||[]),...b.analytics.map(x=>({...x,profile:map.get(x.profile)}))];
  if(Object.keys(profiles).length>100||sessions.length>10000||analytics.length>500)throw Error('Restore would exceed local limits');
  return {...current,profiles,worldLab:{...w,sessions,analytics63:analytics},...(restorePrefs?{lang:b.preferences.lang,dashboard4:{...current.dashboard4,compact:b.preferences.compact,favorites:b.preferences.favorites}}:{})};
@@ -2218,8 +2311,8 @@ async function a80Action(key){
   a.timer=next;if(!persist()){a.timer=before;throw Error('Storage unavailable');}render();}
  else if(key==='ranking'){const min=a80Num('rank-min'),max=a80Num('rank-max'),job=a80Val('rank-job');if(!Object.hasOwn(JOBS,job)||!Number.isInteger(min)||!Number.isInteger(max)||min<1||max>200||min>max)throw Error('Invalid filter');const rows=lb76Rank(cmPublic,prof(),target(),job,min,max);a80Out('ranking',aiHint(a80L('Current target: ','Objetivo actual: ')+target().name)+aiTable(['#',a80L('Build','Build'),'LV',a80L('Damage/cast','Daño/ataque'),'1-shot'],rows.map((x,i)=>[i+1,x.title,x.level,aiFmt(x.damage),aiPct(x.one)])));}
  else if(key==='wiki'){const rows=wk77Search(a80Val('wiki-query'),a80Val('wiki-kind'));a80Out('wiki',rows.map(x=>'<details class="a80-article"><summary>'+safe(x.name)+' · '+safe(diKind(x.kind))+'</summary><p>'+safe(diSummary(x))+'</p><p>'+safe(diLabel(diEvidence(x)))+' · '+diSource(x.data?.source||x.data?.src)+'</p></details>').join('')||aiHint(a80L('No matching entries.','Sin entradas coincidentes.')));}
- else if(key==='backup-export'){const raw=JSON.stringify(dp78Export(),null,2);if(raw.length>2000000)throw Error('Backup exceeds 2 MB');dp78Stage(raw);saveAs('arcane-backup.json',raw,'application/json');a80Notice('backup',a80L('Backup exported.','Respaldo exportado.'));}
- else if(key==='backup-preview'){dp78Draft=null;const file=$('a80-backup-file')?.files?.[0];if(!file||file.size>2000000)throw Error('Choose a JSON file under 2 MB');const staged=dp78Stage(await file.text());if(state.tab!=='docs'||$('a80-backup-file')?.files?.[0]!==file)return;dp78Draft=staged;a80Out('backup',wKPIs([[a80L('Profiles','Perfiles'),staged.profiles.length],[a80L('Sessions','Sesiones'),staged.sessions.length],[a80L('Snapshots','Capturas'),staged.analytics.length]])+a80Button('backup-restore',a80L('Import copies','Importar copias')));}
+ else if(key==='backup-export'){const raw=JSON.stringify(dp78Export(),null,2);if(new Blob([raw]).size>2000000)throw Error('Backup exceeds 2 MB');dp78Stage(raw);saveAs('arcane-backup.json',raw,'application/json');a80Notice('backup',a80L('Backup exported.','Respaldo exportado.'));}
+ else if(key==='backup-preview'){dp78Draft=null;const file=$('a80-backup-file')?.files?.[0];if(!file||file.size>2000000)throw Error('Choose a JSON file under 2 MB');const staged=dp78Stage(await file.text());if(state.tab!=='docs'||$('a80-backup-file')?.files?.[0]!==file)return;dp78Draft=staged;a80Out('backup',wKPIs([[a80L('Profiles','Perfiles'),staged.profiles.length],[a80L('Sessions','Sesiones'),staged.sessions.length],[a80L('Snapshots','Capturas'),staged.analytics.length]])+g145RestorePreview(state,staged)+a80Button('backup-restore',a80L('Import copies','Importar copias')));}
  else if(key==='backup-restore'){if(!dp78Draft)throw Error('Preview first');if(!confirm(a80L('Import copies into this browser?','¿Importar copias en este navegador?')))return;const previous=state;state=dp78Merge(state,dp78Draft,Date.now(),!!$('a80-restore-prefs')?.checked);if(!persist()){state=previous;throw Error('Storage unavailable');}dp78Draft=null;render();a80Notice('backup',a80L('Backup restored as copies.','Respaldo restaurado como copias.'));}
  }catch(e){const panel=key.startsWith('timer-')?'timer':key.startsWith('backup-')?'backup':key.startsWith('experiment-')?'experiment':key;a80Notice(panel,String(e.message||e));}
 }
