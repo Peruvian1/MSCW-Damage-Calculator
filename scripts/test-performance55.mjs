@@ -21,3 +21,11 @@ const count=a.allMobs().length;a.state.customMobs.push({...m,name:'Test custom',
 a.state.customMobs[0].hp=456;assert.equal(a.findMob('Test custom').hp,456);a.allMobs().pop();assert.equal(a.allMobs().length,count+1);
 a.state.customMobs=[];assert.equal(a.findMob('Test custom'),undefined);
 console.log('Performance regression checks passed');
+
+// Bound the local player UI, excluding optional OCR libraries loaded on demand.
+const {gzipSync}=await import('node:zlib');
+const shell=['index.html','assets/ux-4.1.css','assets/visual-4.2.css'].map(name=>fs.readFileSync(new URL('../'+name,import.meta.url)));
+const bytes=shell.reduce((n,file)=>n+file.length,0),gz=shell.reduce((n,file)=>n+gzipSync(file).length,0);
+assert.ok(bytes<=850*1024,'Player shell exceeds 850 KiB raw: '+bytes);
+assert.ok(gz<=240*1024,'Player shell exceeds 240 KiB gzip: '+gz);
+console.log('15.0 player shell budget passed',bytes,'bytes,',gz,'gzip bytes');

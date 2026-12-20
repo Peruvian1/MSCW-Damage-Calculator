@@ -33,6 +33,29 @@ try{
  await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.abort());
  await page.goto(base);await page.locator('#nav [data-tab="home"]').click();
  await page.locator('.g130-focus').waitFor();
+ check((await page.title()).includes('Arcane Lab 15.0.0 Beta'),'15.0 correct release title');
+ check(await page.evaluate(()=>{
+  const rect=s=>document.querySelector(s).getBoundingClientRect(),list=rect('.g130-list:not([hidden])'),target=rect('.g130-target');
+  return list.right<=target.left&&target.bottom<=768&&list.bottom<=768;
+ }),'15.0 desktop shortlist and target together above 768px');
+ await page.screenshot({path:'artifacts/ux41/15-player.png'});
+ const start15=await page.evaluate(()=>JSON.stringify(prof()));
+ await page.locator('[data-g150-filter]').click();
+ check(await page.locator('[data-g150-filter]').getAttribute('aria-pressed')==='true','15.0 map filter announces selection');
+ check(await page.evaluate(()=>{const picks=[...document.querySelectorAll('.g130-list:not([hidden]) [data-g132-mob]')];return picks.length>0&&picks.every(el=>WORLD_DATA.maps.some(map=>map.monsters.includes(el.dataset.g132Mob)));}),'15.0 displayed recommendations have a linked map');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===start15,'15.0 map filter leaves profile intact');
+ await page.locator('[data-g150-filter]').click();
+ await page.locator('[data-g150-map="Dangerous Valley II"]').click();
+ check(await page.evaluate(()=>state.tab==='world'&&document.querySelector('#world-mob').value==='Red Drake'&&document.querySelector('#world-map').value==='Dangerous Valley II'),'15.0 opens matching map and mob');
+ check(await page.evaluate(()=>JSON.stringify(prof()))===start15,'15.0 map link preserves the character');
+ await page.locator('#nav [data-tab="home"]').click();
+ for(const width of [320,390]){
+  await page.setViewportSize({width,height:844});
+  await page.evaluate(()=>scrollTo(0,0));
+  check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2&&document.querySelector('#g132-mob-query').getBoundingClientRect().bottom<document.querySelector('#root>.g120-nav').getBoundingClientRect().top),'15.0 search above fixed navigation at '+width);
+ }
+ await page.screenshot({path:'artifacts/ux41/15-mobile.png'});
+ await page.setViewportSize({width:1440,height:1000});
  check(await page.locator('.g130-list').count()===2,'13.0 two cast rankings');
  check(await page.locator('.g130-list:visible').count()===1,'one recommendation list at a time');
  const castBefore=await page.evaluate(()=>JSON.stringify(prof()));

@@ -40,7 +40,7 @@ assert.throws(()=>a.dp78Profile({...p,job:'__proto__'}));
 assert.throws(()=>a.dp78Profile({...p,skill:'constructor'}));
 assert.throws(()=>a.dp78Stage(JSON.stringify({...b,sessions:[{...b.sessions[0],minutes:-1}]})));
 for(const lang of ['en','es'])for(const tab of ['home','datacatalog','combatlog','combat','records','communityrank','docs']){a.state.lang=lang;a.state.tab=tab;a.render();}
-assert.ok(/(?:8\.[01]|9\.0|(?:10\.[0567]|12\.0|13\.0))\.0 Beta/.test(html));console.log('Arcane Lab 7.1–8.0 regression checks passed');
+assert.ok(html.includes('<title>Arcane Lab 15.0.0 Beta |'));console.log('Arcane Lab 7.1–8.0 regression checks passed');
 
 const backupApi=new Function(setup+js+'\nreturn {dp78Stage,dp78Merge,g145Conflicts,g145RestorePreview,dp78Export,state};')();
 const portable=backupApi.dp78Export(),copy=structuredClone(portable.profiles[0]);
